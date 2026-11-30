@@ -128,7 +128,7 @@ public class AtendenteDAO implements  IAtendente{
     private void salvarArquivo(List<Atendente> lista)
             throws IOException {
 
-        new File("dados").mkdirs();
+        new File("src/data").mkdirs();
 
         try (BufferedWriter bw = new BufferedWriter(
                 new FileWriter(caminho))) {

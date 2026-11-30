@@ -24,8 +24,19 @@ public class Atendente {
     }
 
     public void setNome(String nome) {
+
         if (nome == null || nome.trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome nao pode estar vazio ou nulo");
+            throw new IllegalArgumentException(
+                    "O nome nao pode estar vazio ou nulo"
+            );
+        }
+
+        if (nome.contains(";") || nome.contains("\n")
+                || nome.contains("\r") || nome.contains("\"")) {
+
+            throw new IllegalArgumentException(
+                    "Nome possui caracteres invalidos"
+            );
         }
 
         this.nome = nome;

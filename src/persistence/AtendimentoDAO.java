@@ -11,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AtendimentoDAO implements IAtendimento {
-    private final String caminho = "dados/atendimentos.csv";
+    private final String caminho = "src/data/atendimentos.csv";
 
     private final ISenha senhaDAO;
 
@@ -22,11 +22,27 @@ public class AtendimentoDAO implements IAtendimento {
     @Override
     public void salvar(Atendimento atendimento) throws IOException {
 
-        List<Atendimento> lista = listar();
+        if (atendimento == null) {
+            throw new IllegalArgumentException("Atendimento invalido");
+        }
+
+        if (atendimento.getInicio() == null) {
+            throw new IllegalStateException("Atendimento nao iniciado");
+        }
+
+        if (atendimento.getIdAtendente() <= 0) {
+            throw new IllegalArgumentException("Atendente invalido");
+        }
+
+        if (atendimento.getSenha() == null) {
+            throw new IllegalArgumentException("Senha invalida");
+        }
 
         if (atendimento.getId() != 0) {
             throw new IllegalArgumentException("Atendimento ja cadastrado");
         }
+
+        List<Atendimento> lista = listar();
 
         atendimento.setId(gerarId(lista));
 
@@ -144,7 +160,7 @@ public class AtendimentoDAO implements IAtendimento {
     private void salvarArquivo(List<Atendimento> lista)
             throws IOException {
 
-        new File("dados").mkdirs();
+        new File("src/data").mkdirs();
 
         try (BufferedWriter bw = new BufferedWriter(
                 new FileWriter(caminho))) {

@@ -45,8 +45,18 @@ public class Indicadores {
        return (double) total / quantidade;
     }
 
-    public int contarAtendimentos(List<Atendimento> atendimentos){
-        return atendimentos.size();
+    public int contarAtendimentos(List<Atendimento> atendimentos) {
+
+        int quantidade = 0;
+
+        for (Atendimento atendimento : atendimentos) {
+
+            if (atendimento.getFim() != null) {
+                quantidade++;
+            }
+        }
+
+        return quantidade;
     }
 
     public double calcularTaxaConclusao(List<Atendimento> atendimentos){

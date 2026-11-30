@@ -1,26 +1,39 @@
 package dto;
 
-import model.Senha;
-
 import java.time.LocalDateTime;
 
 public class AtendimentoDTO {
 
-    private int id;
-    private LocalDateTime inicio, fim;
-    private long duracao;
-    private Senha senha;
+    private final int id;
+    private final int idAtendente;
+    private final String numeroSenha;
+    private final LocalDateTime inicio;
+    private final LocalDateTime fim;
+    private final long duracao;
 
-    public AtendimentoDTO(int id, LocalDateTime inicio, LocalDateTime fim, long duracao, Senha senha) {
+    public AtendimentoDTO(int id, int idAtendente,
+                          String numeroSenha,
+                          LocalDateTime inicio,
+                          LocalDateTime fim, long duracao) {
+
         this.id = id;
+        this.idAtendente = idAtendente;
+        this.numeroSenha = numeroSenha;
         this.inicio = inicio;
         this.fim = fim;
         this.duracao = duracao;
-        this.senha = senha;
     }
 
     public int getId() {
         return id;
+    }
+
+    public int getIdAtendente() {
+        return idAtendente;
+    }
+
+    public String getNumeroSenha() {
+        return numeroSenha;
     }
 
     public LocalDateTime getInicio() {
@@ -33,9 +46,5 @@ public class AtendimentoDTO {
 
     public long getDuracao() {
         return duracao;
-    }
-
-    public Senha getSenha() {
-        return senha;
     }
 }
