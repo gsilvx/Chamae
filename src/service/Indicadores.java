@@ -1,4 +1,4 @@
-package Controller;
+package service;
 
 import model.Atendimento;
 import java.time.Duration;

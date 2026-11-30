@@ -1,86 +1,96 @@
 package model;
 
-
-import java.time.Duration;
 import java.time.LocalDateTime;
+import java.time.Duration;
 
 public class Atendimento {
-    //tirar esse ID futuramente
+
     private int id;
-    private LocalDateTime inicio, fim;
-    private long duracao;
+    private int idAtendente;
     private Senha senha;
+    private LocalDateTime inicio;
+    private LocalDateTime fim;
+    private long duracao;
 
-
-    public Atendimento(int id, Senha senha) {
-        this.id = id;
+    public Atendimento(int idAtendente, Senha senha) {
+        this.idAtendente = idAtendente;
         this.senha = senha;
     }
 
+    public Atendimento(int id, int idAtendente, Senha senha,
+                       LocalDateTime inicio, LocalDateTime fim,
+                       long duracao) {
+
+        setId(id);
+        this.idAtendente = idAtendente;
+        this.senha = senha;
+        this.inicio = inicio;
+        this.fim = fim;
+        this.duracao = duracao;
+    }
 
     public int getId() {
         return id;
     }
 
     public void setId(int id) {
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID invalido");
+        }
+
         this.id = id;
     }
 
-    public LocalDateTime getInicio() {
-        return inicio;
-    }
-
-    public void setInicio(LocalDateTime inicio) {
-        this.inicio = inicio;
-    }
-
-    public LocalDateTime getFim() {
-        return fim;
-    }
-
-    public void setFim(LocalDateTime fim) {
-        this.fim = fim;
+    public int getIdAtendente() {
+        return idAtendente;
     }
 
     public Senha getSenha() {
         return senha;
     }
 
-    public void setSenha(Senha senha) {
-        this.senha = senha;
+    public LocalDateTime getInicio() {
+        return inicio;
+    }
+
+    public LocalDateTime getFim() {
+        return fim;
     }
 
     public long getDuracao() {
         return duracao;
     }
 
-    public void setDuracao(long duracao) {
-        this.duracao = duracao;
-    }
+    public void iniciar() {
 
-    public void iniciar(){
-        if(inicio !=null){
-            throw new IllegalArgumentException(" Atendimento ja Iniciado!");
-        }
-        this.inicio = LocalDateTime.now();
-    }
-
-    public void finalizar(){
-        if(inicio == null){
-            throw new IllegalArgumentException("Atendimento nao iniciado!");
+        if (inicio != null) {
+            throw new IllegalStateException("Atendimento ja iniciado");
         }
 
-        if(fim != null){
-            throw new IllegalArgumentException("Atendimento ja finalizado!");
+        inicio = LocalDateTime.now();
+    }
+
+    public void finalizar() {
+
+        if (inicio == null) {
+            throw new IllegalStateException("Atendimento nao iniciado");
         }
 
-        this.fim = LocalDateTime.now();
-        this.duracao = calcularDuracao();
+        if (fim != null) {
+            throw new IllegalStateException("Atendimento ja finalizado");
+        }
+
+        fim = LocalDateTime.now();
+
+        duracao = calcularDuracao();
     }
-    public long calcularDuracao(){
-        if(inicio == null || fim == null){
+
+    public long calcularDuracao() {
+
+        if (inicio == null || fim == null) {
             return 0;
         }
-        return Duration.between(inicio , fim).toMinutes();
+
+        return Duration.between(inicio, fim).toMinutes();
     }
 }

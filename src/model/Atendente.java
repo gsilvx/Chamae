@@ -3,14 +3,20 @@ package model;
 import enums.StatusAtendente;
 
 public class Atendente {
+
     private String nome;
     private int id;
     private StatusAtendente statusAtendente;
 
+    public Atendente(String nome) {
+        setNome(nome);
+        this.statusAtendente = StatusAtendente.DISPONIVEL;
+    }
+
     public Atendente(String nome, int id, StatusAtendente statusAtendente) {
-        this.nome = nome;
-        this.id = id;
-        this.statusAtendente = statusAtendente.DISPONIVEL;
+        setNome(nome);
+        setId(id);
+        this.statusAtendente = statusAtendente;
     }
 
     public String getNome() {
@@ -18,9 +24,10 @@ public class Atendente {
     }
 
     public void setNome(String nome) {
-        if(nome == null || nome.trim().isEmpty()){
+        if (nome == null || nome.trim().isEmpty()) {
             throw new IllegalArgumentException("O nome nao pode estar vazio ou nulo");
         }
+
         this.nome = nome;
     }
 
@@ -29,9 +36,10 @@ public class Atendente {
     }
 
     public void setId(int id) {
-        if(id <= 0){
-            throw new IllegalArgumentException("Id nao pode estar vazio");
+        if (id <= 0) {
+            throw new IllegalArgumentException("ID invalido");
         }
+
         this.id = id;
     }
 
@@ -39,17 +47,21 @@ public class Atendente {
         return statusAtendente;
     }
 
-    private void setStatusAtendente(StatusAtendente statusAtendente) {
-        this.statusAtendente = statusAtendente;
-    }
-
     public Atendimento iniciarAtendimento(Senha senha) {
-        if(statusAtendente == statusAtendente.EM_ATENDIMENTO){
-            throw new IllegalArgumentException("Atendente ocupado");
+
+        if (statusAtendente == StatusAtendente.EM_ATENDIMENTO) {
+            throw new IllegalStateException("Atendente ocupado");
         }
 
-        //ARRUMAR ID DEPOIS NA PARTE DE CRIAR SENHA E ATENDIMENTO
-        Atendimento atendimento = new Atendimento(1, senha);
+        if (id <= 0) {
+            throw new IllegalStateException("Atendente nao cadastrado");
+        }
+
+        if (senha == null) {
+            throw new IllegalArgumentException("Senha invalida");
+        }
+
+        Atendimento atendimento = new Atendimento(this.id, senha);
 
         atendimento.iniciar();
 
@@ -58,9 +70,22 @@ public class Atendente {
         return atendimento;
     }
 
-    public void finalizarAtendimento( Atendimento atendimento){
-        if (statusAtendente != StatusAtendente.EM_ATENDIMENTO){
-            throw new IllegalArgumentException("Atendente nao esta ocupado!");
+    public void finalizarAtendimento(Atendimento atendimento) {
+
+        if (statusAtendente != StatusAtendente.EM_ATENDIMENTO) {
+            throw new IllegalStateException("Atendente nao esta ocupado!");
+        }
+
+        if (atendimento == null) {
+            throw new IllegalArgumentException("Atendimento invalido");
+        }
+
+        if (atendimento.getIdAtendente() != this.id) {
+            throw new IllegalArgumentException("Atendimento pertence a outro atendente");
+        }
+
+        if (atendimento.getFim() != null) {
+            throw new IllegalStateException("Atendimento ja finalizado");
         }
 
         atendimento.finalizar();
