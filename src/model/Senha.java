@@ -13,19 +13,27 @@ public class Senha {
     private Cliente cliente;
     private Servico servico;
 
+    // Nova senha: chegada agora, status AGUARDANDO.
     public Senha(String numero, Prioridade prioridade, Cliente cliente, Servico servico){
+        this(numero, LocalDateTime.now(), prioridade, StatusSenha.AGUARDANDO, cliente, servico);
+    }
+
+    // Usado pelo SenhaDAO ao carregar do CSV.
+    public Senha(String numero, LocalDateTime horarioChegada, Prioridade prioridade,
+                 StatusSenha status, Cliente cliente, Servico servico){
         if(numero == null || numero.isBlank()){
             throw new IllegalArgumentException("Número da senha não pode estar vazio");
         }
-        if(prioridade == null || cliente == null || servico == null){
-            throw new IllegalArgumentException("Prioridade, cliente e serviço são obrigatórios");
+        if(horarioChegada == null || prioridade == null || status == null
+                || cliente == null || servico == null){
+            throw new IllegalArgumentException("Chegada, prioridade, status, cliente e serviço são obrigatórios");
         }
         this.numero = numero;
+        this.horarioChegada = horarioChegada;
         this.prioridade = prioridade;
+        this.status = status;
         this.cliente = cliente;
         this.servico = servico;
-        this.horarioChegada = LocalDateTime.now();
-        this.status = StatusSenha.AGUARDANDO;
     }
 
     public String getNumero(){
