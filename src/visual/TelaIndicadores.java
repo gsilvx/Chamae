@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Tela "Indicadores" — dono: Rafael.
  *
- * Mostra o resumo dos atendimentos (quantidade, espera média, duração média
+ * Mostra o resumo dos atendimentos (concluídos, espera média, duração média
  * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
  * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
  *
@@ -42,9 +42,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
     private void carregarResumo() {
         try {
             IndicadoresDTO dados = indicadoresController.gerarIndicadores();
-            // O backend devolve o total de atendimentos (não só os concluídos), por
-            // isso o título do primeiro valor é "Atendimentos".
-            // TODO: voltar para "Concluídos" se o backend passar a devolver esse número.
+            // getQuantidadeAtendimentos() conta só os atendimentos finalizados.
             lblConcluidos.setText(String.valueOf(dados.getQuantidadeAtendimentos()));
             lblEspera.setText(String.format("%.1f min", dados.getTempoMedioEspera()));
             lblDuracao.setText(String.format("%.1f min", dados.getDuracaoMedia()));
@@ -114,7 +112,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
         pnlResumo.setBorder(javax.swing.BorderFactory.createTitledBorder("Resumo"));
         pnlResumo.setLayout(new java.awt.GridLayout(2, 4, 16, 4));
 
-        lblTituloConcluidos.setText("Atendimentos");
+        lblTituloConcluidos.setText("Concluídos");
         pnlResumo.add(lblTituloConcluidos);
 
         lblTituloEspera.setText("Espera média");

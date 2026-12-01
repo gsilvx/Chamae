@@ -80,13 +80,19 @@ public class PainelChamada extends javax.swing.JFrame {
                 return;
             }
 
+            // Lê os atendentes uma vez só, para achar o nome e o guichê de cada chamada.
+            List<AtendenteDTO> atendentes = atendenteController.listar();
+
             AtendimentoDTO atual = atendimentos.get(atendimentos.size() - 1);
+            AtendenteDTO atendente = buscarAtendente(atendentes, atual.getIdAtendente());
             senhaAtual = atual.getNumeroSenha();
-            atendenteAtual = nomeDoAtendente(atual.getIdAtendente());
-            guicheAtual = "—"; // TODO: guichê, quando o backend tiver esse campo
+            atendenteAtual = (atendente == null) ? "?" : atendente.getNome();
+            guicheAtual = (atendente == null) ? "?" : String.valueOf(atendente.getGuiche());
 
             for (int i = atendimentos.size() - 2; i >= 0 && chamadasAnteriores.size() < 3; i--) {
-                chamadasAnteriores.add(new String[] {atendimentos.get(i).getNumeroSenha(), "—"});
+                AtendenteDTO anterior = buscarAtendente(atendentes, atendimentos.get(i).getIdAtendente());
+                String guiche = (anterior == null) ? "?" : String.valueOf(anterior.getGuiche());
+                chamadasAnteriores.add(new String[] {atendimentos.get(i).getNumeroSenha(), guiche});
             }
         } catch (IOException | RuntimeException e) {
             // O painel atualiza a cada 1 s: em vez de abrir um aviso por segundo,
@@ -95,9 +101,14 @@ public class PainelChamada extends javax.swing.JFrame {
         }
     }
 
-    private String nomeDoAtendente(int id) throws IOException {
-        AtendenteDTO atendente = atendenteController.buscarPorId(id);
-        return (atendente == null) ? "?" : atendente.getNome();
+    /** Procura o atendente pelo id na lista; devolve null se não achar. */
+    private AtendenteDTO buscarAtendente(List<AtendenteDTO> atendentes, int id) {
+        for (AtendenteDTO atendente : atendentes) {
+            if (atendente.getId() == id) {
+                return atendente;
+            }
+        }
+        return null;
     }
 
     // ===================== DESENHO (Graphics2D) =====================

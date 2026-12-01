@@ -6,17 +6,32 @@ public class Atendente {
 
     private String nome;
     private int id;
+    private int guiche;
     private StatusAtendente statusAtendente;
 
-    public Atendente(String nome) {
+    public Atendente(String nome, int guiche) {
         setNome(nome);
+        setGuiche(guiche);
         this.statusAtendente = StatusAtendente.DISPONIVEL;
     }
 
-    public Atendente(String nome, int id, StatusAtendente statusAtendente) {
+    public Atendente(String nome, int id, int guiche, StatusAtendente statusAtendente) {
         setNome(nome);
         setId(id);
+        setGuiche(guiche);
         this.statusAtendente = statusAtendente;
+    }
+
+    public int getGuiche() {
+        return guiche;
+    }
+
+    public void setGuiche(int guiche) {
+        if (guiche <= 0) {
+            throw new IllegalArgumentException("Guiche invalido");
+        }
+
+        this.guiche = guiche;
     }
 
     public String getNome() {

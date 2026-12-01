@@ -53,6 +53,8 @@
                       <Component id="cmbAtendente" min="-2" pref="240" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="btnChamar" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
+                      <Component id="btnCancelarSenha" min="-2" max="-2" attributes="0"/>
                   </Group>
                   <Component id="lblEmAtendimento" alignment="0" min="-2" max="-2" attributes="0"/>
                   <Group type="102" alignment="1" attributes="0">
@@ -85,6 +87,7 @@
                   <Component id="lblAtendente" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="cmbAtendente" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnChamar" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="btnCancelarSenha" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace type="separate" max="-2" attributes="0"/>
               <Component id="lblEmAtendimento" min="-2" max="-2" attributes="0"/>
@@ -187,6 +190,14 @@
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnChamarActionPerformed"/>
       </Events>
     </Component>
+    <Component class="javax.swing.JButton" name="btnCancelarSenha">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Cancelar senha"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCancelarSenhaActionPerformed"/>
+      </Events>
+    </Component>
     <Component class="javax.swing.JLabel" name="lblEmAtendimento">
       <Properties>
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
@@ -228,7 +239,7 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnCancelar">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Cancelar"/>
+        <Property name="text" type="java.lang.String" value="Cancelar atendimento"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCancelarActionPerformed"/>

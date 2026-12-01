@@ -41,9 +41,21 @@ public class SistemaFila {
     public Senha chamarProximo() throws IOException {
         Senha senha = fila.chamarProxima();
         if (senha != null) {
-            senhaDAO.atualizar(senha);
+            try {
+                senhaDAO.atualizar(senha);
+            } catch (IOException | RuntimeException e) {
+                // Nao gravou no arquivo: desfaz na memoria, a senha continua aguardando.
+                senha.alterarStatus(StatusSenha.AGUARDANDO);
+                throw e;
+            }
         }
         return senha;
+    }
+
+    // Volta uma senha chamada para AGUARDANDO (quando o atendimento dela nao pode ser registrado).
+    public void devolverSenha(Senha senha) throws IOException {
+        senha.alterarStatus(StatusSenha.AGUARDANDO);
+        senhaDAO.atualizar(senha);
     }
 
     public void cancelarSenha(String numero) throws IOException {

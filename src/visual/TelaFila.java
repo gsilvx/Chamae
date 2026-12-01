@@ -95,8 +95,7 @@ public class TelaFila extends javax.swing.JFrame {
         for (AtendenteDTO atendente : atendenteController.listar()) {
             if (atendente.getStatusAtendente() == StatusAtendente.DISPONIVEL) {
                 atendentesLivres.add(atendente);
-                // TODO: mostrar também o guichê quando o backend tiver esse campo.
-                cmbAtendente.addItem(atendente.getNome());
+                cmbAtendente.addItem(atendente.getNome() + " — Guichê " + atendente.getGuiche());
             }
         }
     }
@@ -109,20 +108,25 @@ public class TelaFila extends javax.swing.JFrame {
         for (AtendimentoDTO atendimento : atendimentoController.listar()) {
             if (atendimento.getFim() == null) { // ainda não foi finalizado
                 emAtendimento.add(atendimento);
+                AtendenteDTO atendente = buscarAtendente(atendimento.getIdAtendente());
                 modelo.addRow(new Object[] {
                     atendimento.getNumeroSenha(),
                     "—", // TODO: o atendimento do backend ainda não traz o nome do cliente
-                    nomeDoAtendente(atendimento.getIdAtendente()),
-                    "—", // TODO: guichê, quando o backend tiver esse campo
+                    (atendente == null) ? "?" : atendente.getNome(),
+                    (atendente == null) ? "?" : atendente.getGuiche(),
                     atendimento.getInicio().format(FORMATO_HORA)
                 });
             }
         }
     }
 
-    private String nomeDoAtendente(int id) throws IOException {
-        AtendenteDTO atendente = atendenteController.buscarPorId(id);
-        return (atendente == null) ? "?" : atendente.getNome();
+    /** Devolve o atendente, ou null se ele não for encontrado. */
+    private AtendenteDTO buscarAtendente(int id) throws IOException {
+        try {
+            return atendenteController.buscarPorId(id);
+        } catch (IllegalArgumentException e) {
+            return null; // o backend avisa com exceção quando não encontra o atendente
+        }
     }
 
     /**
@@ -145,6 +149,7 @@ public class TelaFila extends javax.swing.JFrame {
         lblAtendente = new javax.swing.JLabel();
         cmbAtendente = new javax.swing.JComboBox<>();
         btnChamar = new javax.swing.JButton();
+        btnCancelarSenha = new javax.swing.JButton();
         lblEmAtendimento = new javax.swing.JLabel();
         scrollEmAtendimento = new javax.swing.JScrollPane();
         tblEmAtendimento = new javax.swing.JTable();
@@ -215,6 +220,13 @@ public class TelaFila extends javax.swing.JFrame {
             }
         });
 
+        btnCancelarSenha.setText("Cancelar senha");
+        btnCancelarSenha.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnCancelarSenhaActionPerformed(evt);
+            }
+        });
+
         lblEmAtendimento.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblEmAtendimento.setText("Em atendimento");
 
@@ -244,7 +256,7 @@ public class TelaFila extends javax.swing.JFrame {
             }
         });
 
-        btnCancelar.setText("Cancelar");
+        btnCancelar.setText("Cancelar atendimento");
         btnCancelar.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 btnCancelarActionPerformed(evt);
@@ -274,7 +286,9 @@ public class TelaFila extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(cmbAtendente, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnChamar))
+                        .addComponent(btnChamar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(btnCancelarSenha))
                     .addComponent(lblEmAtendimento)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
@@ -300,7 +314,8 @@ public class TelaFila extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblAtendente)
                     .addComponent(cmbAtendente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(btnChamar))
+                    .addComponent(btnChamar)
+                    .addComponent(btnCancelarSenha))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(lblEmAtendimento)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -350,21 +365,43 @@ public class TelaFila extends javax.swing.JFrame {
         AtendenteDTO atendente = atendentesLivres.get(indice);
 
         try {
-            // 1) A fila marca a próxima senha (na estratégia escolhida) como em atendimento.
-            SenhaDTO senha = senhaController.chamarProximo();
-            if (senha == null) {
+            // O backend confere o atendente, tira a próxima senha da fila (na
+            // estratégia escolhida) e registra o atendimento, tudo de uma vez.
+            AtendimentoDTO atendimento = atendimentoController.chamarProximo(atendente.getId());
+            if (atendimento == null) {
                 JOptionPane.showMessageDialog(this, "Não há senhas aguardando.");
                 return;
             }
-            // 2) Registra o atendimento dessa senha com o atendente escolhido.
-            // TODO: pedir ao backend um método só que faça os dois passos juntos.
-            atendimentoController.iniciarAtendimento(atendente.getId(), senha.getNumero());
         } catch (IOException | RuntimeException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
         }
 
         carregarDados();
     }//GEN-LAST:event_btnChamarActionPerformed
+
+    private void btnCancelarSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarSenhaActionPerformed
+        // Cancela uma senha que ainda está AGUARDANDO (ex.: o cliente desistiu).
+        int linha = tblAguardando.getSelectedRow();
+        if (linha == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione uma senha na tabela \"Senhas aguardando\".");
+            return;
+        }
+
+        String numero = String.valueOf(tblAguardando.getValueAt(linha, 0));
+        int resposta = JOptionPane.showConfirmDialog(this,
+                "Cancelar a senha " + numero + "?", "Cancelar senha", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+
+        try {
+            senhaController.cancelarSenha(numero);
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+
+        carregarDados();
+    }//GEN-LAST:event_btnCancelarSenhaActionPerformed
 
     private void btnFinalizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFinalizarActionPerformed
         int linha = tblEmAtendimento.getSelectedRow();
@@ -399,6 +436,7 @@ public class TelaFila extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelar;
+    private javax.swing.JButton btnCancelarSenha;
     private javax.swing.JButton btnChamar;
     private javax.swing.JButton btnFinalizar;
     private javax.swing.JComboBox<String> cmbAtendente;

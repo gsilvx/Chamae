@@ -97,7 +97,7 @@
       <SubComponents>
         <Component class="javax.swing.JLabel" name="lblTituloConcluidos">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Atendimentos"/>
+            <Property name="text" type="java.lang.String" value="Concluídos"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblTituloEspera">

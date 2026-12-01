@@ -49,10 +49,10 @@ public class Main {
                 // A fila em memória e os controllers que as telas usam.
                 SistemaFila sistemaFila = new SistemaFila(senhaDAO);
                 SenhaController senhaController = new SenhaController(sistemaFila, clienteDAO, servicoDAO);
-                AtendenteController atendenteController = new AtendenteController(atendenteDAO);
+                AtendenteController atendenteController = new AtendenteController(atendenteDAO, atendimentoDAO);
                 AtendimentoController atendimentoController =
-                        new AtendimentoController(atendenteDAO, atendimentoDAO, senhaDAO);
-                IndicadoresController indicadoresController = new IndicadoresController(atendimentoDAO);
+                        new AtendimentoController(atendenteDAO, atendimentoDAO, senhaDAO, sistemaFila);
+                IndicadoresController indicadoresController = new IndicadoresController(atendimentoDAO, senhaDAO);
                 ServicoController servicoController = new ServicoController(servicoDAO, senhaDAO);
 
                 new TelaPrincipal(sistemaFila, senhaController, atendenteController,

@@ -1,6 +1,8 @@
 package service;
 
+import enums.StatusSenha;
 import model.Atendimento;
+import model.Senha;
 import java.time.Duration;
 import java.util.List;
 
@@ -59,20 +61,25 @@ public class Indicadores {
         return quantidade;
     }
 
-    public double calcularTaxaConclusao(List<Atendimento> atendimentos){
+    // Taxa = concluidas / (concluidas + canceladas), de 0 a 100.
+    // Senhas aguardando ou em atendimento ainda nao terminaram: ficam fora da conta.
+    public double calcularTaxaConclusao(List<Senha> senhas){
 
-        int concluidos = 0;
+        int concluidas = 0;
+        int canceladas = 0;
 
-        if(atendimentos.isEmpty()){
-            return 0;
-        }
+        for(Senha senha : senhas){
 
-        for(Atendimento atendimento : atendimentos  ){
-
-            if(atendimento.getFim() != null){
-                concluidos++;
+            if(senha.getStatus() == StatusSenha.CONCLUIDA){
+                concluidas++;
+            } else if(senha.getStatus() == StatusSenha.CANCELADA){
+                canceladas++;
             }
         }
-        return (double) concluidos / atendimentos.size() * 100;
+
+        if(concluidas + canceladas == 0){
+            return 0;
+        }
+        return (double) concluidas / (concluidas + canceladas) * 100;
     }
 }

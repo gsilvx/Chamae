@@ -1,8 +1,10 @@
 package Controller;
 import model.Atendente;
+import model.Atendimento;
 import dto.AtendenteDTO;
 import enums.StatusAtendente;
 import persistence.IAtendente;
+import persistence.IAtendimento;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -10,14 +12,18 @@ import java.util.List;
 
 public class AtendenteController {
     private final IAtendente atendenteDAO;
+    private final IAtendimento atendimentoDAO;
 
-    public AtendenteController(IAtendente atendenteDAO) {
+    public AtendenteController(IAtendente atendenteDAO, IAtendimento atendimentoDAO) {
         this.atendenteDAO = atendenteDAO;
+        this.atendimentoDAO = atendimentoDAO;
     }
 
-    public void cadastrar(String nome) throws IOException {
+    public void cadastrar(String nome, int guiche) throws IOException {
 
-        Atendente atendente = new Atendente(nome);
+        Atendente atendente = new Atendente(nome, guiche);
+
+        validarGuicheLivre(guiche, 0);
 
         atendenteDAO.salvar(atendente);
     }
@@ -44,7 +50,7 @@ public class AtendenteController {
         return paraDTO(atendente);
     }
 
-    public void atualizar(int id, String nome) throws IOException {
+    public void atualizar(int id, String nome, int guiche) throws IOException {
 
         Atendente atendente = atendenteDAO.buscarPorId(id);
 
@@ -53,8 +59,22 @@ public class AtendenteController {
         }
 
         atendente.setNome(nome);
+        atendente.setGuiche(guiche);
+
+        validarGuicheLivre(guiche, id);
 
         atendenteDAO.atualizar(atendente);
+    }
+
+    // Cada atendente tem um guiche unico. idIgnorado = o proprio atendente
+    // (ao editar, ele pode manter o mesmo guiche); 0 ao cadastrar um novo.
+    private void validarGuicheLivre(int guiche, int idIgnorado) throws IOException {
+
+        for (Atendente outro : atendenteDAO.listar()) {
+            if (outro.getGuiche() == guiche && outro.getId() != idIgnorado) {
+                throw new IllegalStateException("Guiche " + guiche + " ja pertence a " + outro.getNome() + "!");
+            }
+        }
     }
 
     public void excluir(int id) throws IOException {
@@ -69,6 +89,13 @@ public class AtendenteController {
             throw new IllegalStateException("Atendente ocupado!");
         }
 
+        // Atendimentos apontam para o atendente pelo id; excluir quebraria o historico.
+        for (Atendimento atendimento : atendimentoDAO.listar()) {
+            if (atendimento.getIdAtendente() == id) {
+                throw new IllegalStateException("Atendente possui atendimentos registrados!");
+            }
+        }
+
         atendenteDAO.excluir(id);
     }
 
@@ -77,6 +104,7 @@ public class AtendenteController {
         return new AtendenteDTO(
                 atendente.getId(),
                 atendente.getNome(),
+                atendente.getGuiche(),
                 atendente.getStatusAtendente()
         );
     }
