@@ -2,15 +2,24 @@ package visual;
 
 import Controller.Indicadores;
 import Controller.SistemaFila;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.table.DefaultTableModel;
 
 /**
  * Tela "Indicadores" — dono: Rafael.
  *
- * Esqueleto criado na feature/frontend-principal. O conteúdo vem na
- * feature/frontend-indicadores. O construtor já é o combinado: não mude os parâmetros,
- * porque a TelaPrincipal cria esta tela assim.
+ * Mostra o resumo dos atendimentos (concluídos, espera média, duração média
+ * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
+ * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
+ *
+ * Por enquanto a tela só tem o visual. Os pontos marcados com TODO vão
+ * chamar os métodos do backend quando eles forem combinados com o
+ * Guilherme e o João.
  */
 public class TelaIndicadores extends javax.swing.JFrame {
+
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private final SistemaFila sistemaFila;
     private final Indicadores indicadores;
@@ -19,6 +28,47 @@ public class TelaIndicadores extends javax.swing.JFrame {
         this.sistemaFila = sistemaFila;
         this.indicadores = indicadores;
         initComponents();
+    }
+
+    // ===================== CARREGAR OS DADOS =====================
+
+    /** Relê todos os indicadores e anota a hora da atualização. */
+    private void carregarIndicadores() {
+        carregarResumo();
+        carregarPorServico();
+        carregarPorTipo();
+        lblAtualizado.setText("Atualizado às " + LocalTime.now().format(FORMATO_HORA));
+    }
+
+    private void carregarResumo() {
+        // TODO: trocar pelos métodos do backend dos indicadores gerais.
+        // Formato sugerido para cada valor:
+        // lblConcluidos.setText(String.valueOf(concluidos));
+        // lblEspera.setText(String.format("%.1f min", esperaMedia));
+        // lblDuracao.setText(String.format("%.1f min", duracaoMedia));
+        // lblTaxa.setText(String.format("%.0f%%", taxaConclusao));
+        lblConcluidos.setText("—");
+        lblEspera.setText("—");
+        lblDuracao.setText("—");
+        lblTaxa.setText("—");
+    }
+
+    private void carregarPorServico() {
+        DefaultTableModel modelo = (DefaultTableModel) tblPorServico.getModel();
+        modelo.setRowCount(0); // limpa a tabela
+
+        // TODO: trocar pelo método do backend que conta os atendimentos por serviço.
+        // Para cada serviço: modelo.addRow(new Object[] {servico, quantidade});
+    }
+
+    private void carregarPorTipo() {
+        DefaultTableModel modelo = (DefaultTableModel) tblPorTipo.getModel();
+        modelo.setRowCount(0);
+
+        // TODO: trocar pelo método do backend que calcula a espera média por tipo.
+        // Trocar o "—" pelo valor: String.format("%.1f min", espera)
+        modelo.addRow(new Object[] {"Normal", "—"});
+        modelo.addRow(new Object[] {"Prioritário", "—"});
     }
 
     /**
@@ -30,24 +80,191 @@ public class TelaIndicadores extends javax.swing.JFrame {
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
 
+        pnlResumo = new javax.swing.JPanel();
+        lblTituloConcluidos = new javax.swing.JLabel();
+        lblTituloEspera = new javax.swing.JLabel();
+        lblTituloDuracao = new javax.swing.JLabel();
+        lblTituloTaxa = new javax.swing.JLabel();
+        lblConcluidos = new javax.swing.JLabel();
+        lblEspera = new javax.swing.JLabel();
+        lblDuracao = new javax.swing.JLabel();
+        lblTaxa = new javax.swing.JLabel();
+        lblPorServico = new javax.swing.JLabel();
+        scrollPorServico = new javax.swing.JScrollPane();
+        tblPorServico = new javax.swing.JTable();
+        lblPorTipo = new javax.swing.JLabel();
+        scrollPorTipo = new javax.swing.JScrollPane();
+        tblPorTipo = new javax.swing.JTable();
+        lblAtualizado = new javax.swing.JLabel();
+        btnAtualizar = new javax.swing.JButton();
+
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Indicadores");
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                formWindowActivated(evt);
+            }
+        });
+
+        pnlResumo.setBorder(javax.swing.BorderFactory.createTitledBorder("Resumo"));
+        pnlResumo.setLayout(new java.awt.GridLayout(2, 4, 16, 4));
+
+        lblTituloConcluidos.setText("Concluídos");
+        pnlResumo.add(lblTituloConcluidos);
+
+        lblTituloEspera.setText("Espera média");
+        pnlResumo.add(lblTituloEspera);
+
+        lblTituloDuracao.setText("Duração média");
+        pnlResumo.add(lblTituloDuracao);
+
+        lblTituloTaxa.setText("Taxa de conclusão");
+        pnlResumo.add(lblTituloTaxa);
+
+        lblConcluidos.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblConcluidos.setText("—");
+        pnlResumo.add(lblConcluidos);
+
+        lblEspera.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblEspera.setText("—");
+        pnlResumo.add(lblEspera);
+
+        lblDuracao.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblDuracao.setText("—");
+        pnlResumo.add(lblDuracao);
+
+        lblTaxa.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
+        lblTaxa.setText("—");
+        pnlResumo.add(lblTaxa);
+
+        lblPorServico.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblPorServico.setText("Atendimentos por serviço");
+
+        tblPorServico.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Serviço", "Atendimentos"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblPorServico.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrollPorServico.setViewportView(tblPorServico);
+
+        lblPorTipo.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
+        lblPorTipo.setText("Espera média: Normal × Prioritário");
+
+        tblPorTipo.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+
+            },
+            new String [] {
+                "Tipo", "Espera média"
+            }
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
+        tblPorTipo.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
+        scrollPorTipo.setViewportView(tblPorTipo);
+
+        lblAtualizado.setText("Atualizado às --:--");
+
+        btnAtualizar.setText("Atualizar");
+        btnAtualizar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnAtualizarActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 800, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(pnlResumo, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblPorServico)
+                            .addComponent(scrollPorServico, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblPorTipo)
+                            .addComponent(scrollPorTipo, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE)))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(lblAtualizado)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(btnAtualizar)))
+                .addGap(20, 20, 20))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 500, Short.MAX_VALUE)
+            .addGroup(layout.createSequentialGroup()
+                .addGap(20, 20, 20)
+                .addComponent(pnlResumo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPorServico)
+                    .addComponent(lblPorTipo))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(scrollPorServico, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
+                    .addComponent(scrollPorTipo, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblAtualizado)
+                    .addComponent(btnAtualizar))
+                .addGap(20, 20, 20))
         );
 
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    // ===================== EVENTOS =====================
+
+    private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+        // Recarrega ao abrir e sempre que a janela volta a ficar ativa.
+        carregarIndicadores();
+    }//GEN-LAST:event_formWindowActivated
+
+    private void btnAtualizarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtualizarActionPerformed
+        carregarIndicadores();
+    }//GEN-LAST:event_btnAtualizarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
+    private javax.swing.JButton btnAtualizar;
+    private javax.swing.JLabel lblAtualizado;
+    private javax.swing.JLabel lblConcluidos;
+    private javax.swing.JLabel lblDuracao;
+    private javax.swing.JLabel lblEspera;
+    private javax.swing.JLabel lblPorServico;
+    private javax.swing.JLabel lblPorTipo;
+    private javax.swing.JLabel lblTaxa;
+    private javax.swing.JLabel lblTituloConcluidos;
+    private javax.swing.JLabel lblTituloDuracao;
+    private javax.swing.JLabel lblTituloEspera;
+    private javax.swing.JLabel lblTituloTaxa;
+    private javax.swing.JPanel pnlResumo;
+    private javax.swing.JScrollPane scrollPorServico;
+    private javax.swing.JScrollPane scrollPorTipo;
+    private javax.swing.JTable tblPorServico;
+    private javax.swing.JTable tblPorTipo;
     // End of variables declaration//GEN-END:variables
 }
