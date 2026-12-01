@@ -1,7 +1,7 @@
 package visual;
 
-import Controller.Indicadores;
-import Controller.SistemaFila;
+import service.Indicadores;
+import service.SistemaFila;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import javax.swing.table.DefaultTableModel;

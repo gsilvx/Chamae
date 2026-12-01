@@ -1,6 +1,6 @@
 package visual;
 
-import Controller.SistemaFila;
+import service.SistemaFila;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 

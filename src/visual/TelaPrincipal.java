@@ -1,7 +1,7 @@
 package visual;
 
-import Controller.Indicadores;
-import Controller.SistemaFila;
+import service.Indicadores;
+import service.SistemaFila;
 
 /**
  * Tela principal do Chamaê (Rafael): um botão para cada tela do sistema.

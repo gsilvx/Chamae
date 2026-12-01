@@ -1,5 +1,12 @@
-import Controller.Indicadores;
-import Controller.SistemaFila;
+import persistence.ClienteDAO;
+import persistence.ICliente;
+import persistence.ISenha;
+import persistence.IServico;
+import persistence.SenhaDAO;
+import persistence.ServicoDAO;
+import service.Indicadores;
+import service.SistemaFila;
+import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import visual.TelaPrincipal;
@@ -23,9 +30,16 @@ public class Main {
         SwingUtilities.invokeLater(() -> {
             // Os controllers são criados UMA vez só. Todas as telas recebem estas
             // mesmas instâncias, para enxergarem a mesma fila.
-            SistemaFila sistemaFila = new SistemaFila();
-            Indicadores indicadores = new Indicadores();
-            new TelaPrincipal(sistemaFila, indicadores).setVisible(true);
+            try {
+                ICliente clienteDAO = new ClienteDAO();
+                IServico servicoDAO = new ServicoDAO();
+                ISenha senhaDAO = new SenhaDAO(clienteDAO, servicoDAO);
+                SistemaFila sistemaFila = new SistemaFila(senhaDAO);
+                Indicadores indicadores = new Indicadores();
+                new TelaPrincipal(sistemaFila, indicadores).setVisible(true);
+            } catch (java.io.IOException e) {
+                JOptionPane.showMessageDialog(null, "Erro ao carregar os dados: " + e.getMessage());
+            }
         });
     }
 }

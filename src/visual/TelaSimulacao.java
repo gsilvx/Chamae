@@ -1,6 +1,6 @@
 package visual;
 
-import Controller.SistemaFila;
+import service.SistemaFila;
 
 /**
  * Tela "Simulação" — dono: Vinhal.
