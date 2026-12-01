@@ -1,7 +1,11 @@
 package visual;
 
-import service.SistemaFila;
+import Controller.AtendenteController;
+import Controller.AtendimentoController;
+import dto.AtendenteDTO;
+import dto.AtendimentoDTO;
 import java.awt.Color;
+import java.io.IOException;
 import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
@@ -21,8 +25,7 @@ import java.util.List;
  * Um javax.swing.Timer de 1 s relê os dados e redesenha a tela. O desenho usa
  * medidas proporcionais ao tamanho da janela, então funciona maximizado na TV.
  *
- * Por enquanto os dados ainda não vêm do backend: o ponto marcado com TODO
- * vai chamar o método dele quando for combinado com o Guilherme e o João.
+ * Os dados vêm da lista de atendimentos do backend (AtendimentoController).
  */
 public class PainelChamada extends javax.swing.JFrame {
 
@@ -37,7 +40,8 @@ public class PainelChamada extends javax.swing.JFrame {
     private static final Color COR_DESTAQUE = new Color(250, 204, 21);
     private static final Color COR_LINHA = new Color(51, 65, 85);
 
-    private final SistemaFila sistemaFila;
+    private final AtendimentoController atendimentoController;
+    private final AtendenteController atendenteController;
 
     // Dados mostrados no painel. senhaAtual == null quer dizer "ninguém chamado ainda".
     private String senhaAtual;
@@ -47,8 +51,9 @@ public class PainelChamada extends javax.swing.JFrame {
 
     private final javax.swing.Timer timer;
 
-    public PainelChamada(SistemaFila sistemaFila) {
-        this.sistemaFila = sistemaFila;
+    public PainelChamada(AtendimentoController atendimentoController, AtendenteController atendenteController) {
+        this.atendimentoController = atendimentoController;
+        this.atendenteController = atendenteController;
         initComponents();
         carregarDados();
 
@@ -63,11 +68,36 @@ public class PainelChamada extends javax.swing.JFrame {
     // ===================== DADOS =====================
 
     private void carregarDados() {
-        // TODO: trocar pelo método do backend que devolve a senha atual (a última
-        // chamada, mesmo se já finalizada) e as 3 chamadas anteriores. Ex.:
-        // senhaAtual = ...; guicheAtual = ...; atendenteAtual = ...;
-        // chamadasAnteriores.clear();
-        // chamadasAnteriores.add(new String[] {senha, guiche});  // até 3
+        // TODO: trocar por um método do backend de "senha atual e últimas chamadas".
+        // Enquanto ele não existe, usamos a lista de atendimentos: ela fica na
+        // ordem em que foram criados, então o ÚLTIMO é a senha atual e os 3
+        // antes dele são as chamadas anteriores.
+        try {
+            List<AtendimentoDTO> atendimentos = atendimentoController.listar();
+            chamadasAnteriores.clear();
+            if (atendimentos.isEmpty()) {
+                senhaAtual = null;
+                return;
+            }
+
+            AtendimentoDTO atual = atendimentos.get(atendimentos.size() - 1);
+            senhaAtual = atual.getNumeroSenha();
+            atendenteAtual = nomeDoAtendente(atual.getIdAtendente());
+            guicheAtual = "—"; // TODO: guichê, quando o backend tiver esse campo
+
+            for (int i = atendimentos.size() - 2; i >= 0 && chamadasAnteriores.size() < 3; i--) {
+                chamadasAnteriores.add(new String[] {atendimentos.get(i).getNumeroSenha(), "—"});
+            }
+        } catch (IOException | RuntimeException e) {
+            // O painel atualiza a cada 1 s: em vez de abrir um aviso por segundo,
+            // mantém o que já estava na tela e registra o erro no console.
+            System.err.println("Painel: erro ao ler os dados: " + e.getMessage());
+        }
+    }
+
+    private String nomeDoAtendente(int id) throws IOException {
+        AtendenteDTO atendente = atendenteController.buscarPorId(id);
+        return (atendente == null) ? "?" : atendente.getNome();
     }
 
     // ===================== DESENHO (Graphics2D) =====================

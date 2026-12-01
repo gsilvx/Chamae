@@ -1,21 +1,117 @@
 package visual;
 
-import service.SistemaFila;
+import Controller.ServicoController;
+import dto.ServicoDTO;
+import java.io.IOException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
- * Tela "Serviços" — dono: Vinhal.
+ * Tela "Serviços" — dono: Vinhal (visual). Ligação com o backend feita
+ * pelo Rafael para o teste manual.
  *
- * Esqueleto criado na feature/frontend-principal. O conteúdo vem na
- * feature/frontend-cadastros. O construtor já é o combinado: não mude os parâmetros,
- * porque a TelaPrincipal cria esta tela assim.
+ * O formulário não tinha eventos; eles são registrados no construtor, para
+ * não mexer no .form.
  */
 public class TelaCadastroServicos extends javax.swing.JFrame {
 
-    private final SistemaFila sistemaFila;
+    private final ServicoController servicoController;
 
-    public TelaCadastroServicos(SistemaFila sistemaFila) {
-        this.sistemaFila = sistemaFila;
+    // id do serviço escolhido na tabela; -1 = cadastrando um novo.
+    private int idSelecionado = -1;
+
+    public TelaCadastroServicos(ServicoController servicoController) {
+        this.servicoController = servicoController;
         initComponents();
+
+        jButton_novo.addActionListener(e -> novo());
+        jButton_salvar.addActionListener(e -> salvar());
+        jButton_excluir.addActionListener(e -> excluir());
+        jTable_servicos.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                preencherCampos();
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
+                    carregar();
+                }
+            }
+        });
+    }
+
+    private void carregar() {
+        DefaultTableModel modelo = (DefaultTableModel) jTable_servicos.getModel();
+        modelo.setRowCount(0);
+        try {
+            for (ServicoDTO servico : servicoController.listar()) {
+                modelo.addRow(new Object[] {servico.getId(), servico.getNome(), servico.getDescricao()});
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao ler os serviços: " + e.getMessage());
+        }
+    }
+
+    /** Clicou numa linha: mostra o serviço nos campos para editar. */
+    private void preencherCampos() {
+        int linha = jTable_servicos.getSelectedRow();
+        if (linha == -1) {
+            return;
+        }
+        idSelecionado = (Integer) jTable_servicos.getValueAt(linha, 0);
+        jTextField_nome.setText(String.valueOf(jTable_servicos.getValueAt(linha, 1)));
+        Object descricao = jTable_servicos.getValueAt(linha, 2);
+        jTextArea_descricao.setText(descricao == null ? "" : String.valueOf(descricao));
+    }
+
+    private void novo() {
+        idSelecionado = -1;
+        jTextField_nome.setText("");
+        jTextArea_descricao.setText("");
+        jTable_servicos.clearSelection();
+        jTextField_nome.requestFocus();
+    }
+
+    private void salvar() {
+        String nome = jTextField_nome.getText().trim();
+        if (nome.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe o nome do serviço.");
+            return;
+        }
+        String descricao = jTextArea_descricao.getText().trim();
+        try {
+            if (idSelecionado == -1) {
+                servicoController.cadastrar(nome, descricao);
+            } else {
+                servicoController.atualizar(idSelecionado, nome, descricao);
+            }
+            carregar();
+            novo();
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    private void excluir() {
+        if (idSelecionado == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um serviço na tabela.");
+            return;
+        }
+        int resposta = JOptionPane.showConfirmDialog(this, "Excluir o serviço selecionado?",
+                "Excluir serviço", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            servicoController.excluir(idSelecionado);
+            carregar();
+            novo();
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
     }
 
     /**

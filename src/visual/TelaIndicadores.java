@@ -1,32 +1,31 @@
 package visual;
 
-import service.Indicadores;
-import service.SistemaFila;
+import Controller.IndicadoresController;
+import dto.IndicadoresDTO;
+import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
 /**
  * Tela "Indicadores" — dono: Rafael.
  *
- * Mostra o resumo dos atendimentos (concluídos, espera média, duração média
+ * Mostra o resumo dos atendimentos (quantidade, espera média, duração média
  * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
  * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
  *
- * Por enquanto a tela só tem o visual. Os pontos marcados com TODO vão
- * chamar os métodos do backend quando eles forem combinados com o
- * Guilherme e o João.
+ * O resumo vem do IndicadoresController. As duas tabelas ainda esperam
+ * métodos do backend (marcados com TODO).
  */
 public class TelaIndicadores extends javax.swing.JFrame {
 
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
-    private final SistemaFila sistemaFila;
-    private final Indicadores indicadores;
+    private final IndicadoresController indicadoresController;
 
-    public TelaIndicadores(SistemaFila sistemaFila, Indicadores indicadores) {
-        this.sistemaFila = sistemaFila;
-        this.indicadores = indicadores;
+    public TelaIndicadores(IndicadoresController indicadoresController) {
+        this.indicadoresController = indicadoresController;
         initComponents();
     }
 
@@ -41,16 +40,22 @@ public class TelaIndicadores extends javax.swing.JFrame {
     }
 
     private void carregarResumo() {
-        // TODO: trocar pelos métodos do backend dos indicadores gerais.
-        // Formato sugerido para cada valor:
-        // lblConcluidos.setText(String.valueOf(concluidos));
-        // lblEspera.setText(String.format("%.1f min", esperaMedia));
-        // lblDuracao.setText(String.format("%.1f min", duracaoMedia));
-        // lblTaxa.setText(String.format("%.0f%%", taxaConclusao));
-        lblConcluidos.setText("—");
-        lblEspera.setText("—");
-        lblDuracao.setText("—");
-        lblTaxa.setText("—");
+        try {
+            IndicadoresDTO dados = indicadoresController.gerarIndicadores();
+            // O backend devolve o total de atendimentos (não só os concluídos), por
+            // isso o título do primeiro valor é "Atendimentos".
+            // TODO: voltar para "Concluídos" se o backend passar a devolver esse número.
+            lblConcluidos.setText(String.valueOf(dados.getQuantidadeAtendimentos()));
+            lblEspera.setText(String.format("%.1f min", dados.getTempoMedioEspera()));
+            lblDuracao.setText(String.format("%.1f min", dados.getDuracaoMedia()));
+            lblTaxa.setText(String.format("%.0f%%", dados.getTaxaConclusao())); // já vem de 0 a 100
+        } catch (IOException e) {
+            lblConcluidos.setText("—");
+            lblEspera.setText("—");
+            lblDuracao.setText("—");
+            lblTaxa.setText("—");
+            JOptionPane.showMessageDialog(this, "Erro ao ler os indicadores: " + e.getMessage());
+        }
     }
 
     private void carregarPorServico() {
@@ -109,7 +114,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
         pnlResumo.setBorder(javax.swing.BorderFactory.createTitledBorder("Resumo"));
         pnlResumo.setLayout(new java.awt.GridLayout(2, 4, 16, 4));
 
-        lblTituloConcluidos.setText("Concluídos");
+        lblTituloConcluidos.setText("Atendimentos");
         pnlResumo.add(lblTituloConcluidos);
 
         lblTituloEspera.setText("Espera média");
@@ -240,6 +245,11 @@ public class TelaIndicadores extends javax.swing.JFrame {
     // ===================== EVENTOS =====================
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+        // Voltando de um aviso (JOptionPane) desta tela, não recarrega: se o aviso
+        // fosse um erro, ele apareceria de novo sem parar.
+        if (evt.getOppositeWindow() instanceof java.awt.Dialog) {
+            return;
+        }
         // Recarrega ao abrir e sempre que a janela volta a ficar ativa.
         carregarIndicadores();
     }//GEN-LAST:event_formWindowActivated

@@ -1,10 +1,18 @@
+import Controller.AtendenteController;
+import Controller.AtendimentoController;
+import Controller.IndicadoresController;
+import Controller.SenhaController;
+import Controller.ServicoController;
+import persistence.AtendenteDAO;
+import persistence.AtendimentoDAO;
 import persistence.ClienteDAO;
+import persistence.IAtendente;
+import persistence.IAtendimento;
 import persistence.ICliente;
 import persistence.ISenha;
 import persistence.IServico;
 import persistence.SenhaDAO;
 import persistence.ServicoDAO;
-import service.Indicadores;
 import service.SistemaFila;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
@@ -31,12 +39,24 @@ public class Main {
             // Os controllers são criados UMA vez só. Todas as telas recebem estas
             // mesmas instâncias, para enxergarem a mesma fila.
             try {
+                // DAOs: leem e gravam os arquivos CSV em src/data.
                 ICliente clienteDAO = new ClienteDAO();
                 IServico servicoDAO = new ServicoDAO();
                 ISenha senhaDAO = new SenhaDAO(clienteDAO, servicoDAO);
+                IAtendente atendenteDAO = new AtendenteDAO();
+                IAtendimento atendimentoDAO = new AtendimentoDAO(senhaDAO);
+
+                // A fila em memória e os controllers que as telas usam.
                 SistemaFila sistemaFila = new SistemaFila(senhaDAO);
-                Indicadores indicadores = new Indicadores();
-                new TelaPrincipal(sistemaFila, indicadores).setVisible(true);
+                SenhaController senhaController = new SenhaController(sistemaFila, clienteDAO, servicoDAO);
+                AtendenteController atendenteController = new AtendenteController(atendenteDAO);
+                AtendimentoController atendimentoController =
+                        new AtendimentoController(atendenteDAO, atendimentoDAO, senhaDAO);
+                IndicadoresController indicadoresController = new IndicadoresController(atendimentoDAO);
+                ServicoController servicoController = new ServicoController(servicoDAO, senhaDAO);
+
+                new TelaPrincipal(sistemaFila, senhaController, atendenteController,
+                        atendimentoController, indicadoresController, servicoController).setVisible(true);
             } catch (java.io.IOException e) {
                 JOptionPane.showMessageDialog(null, "Erro ao carregar os dados: " + e.getMessage());
             }

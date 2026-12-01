@@ -1,21 +1,87 @@
 package visual;
 
-import service.SistemaFila;
+import Controller.SenhaController;
+import Controller.ServicoController;
+import dto.SenhaDTO;
+import dto.ServicoDTO;
+import enums.Prioridade;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import javax.swing.JOptionPane;
 
 /**
- * Tela "Emitir senha" — dono: Vinhal.
+ * Tela "Emitir senha" — dono: Vinhal (visual). Ligação com o backend feita
+ * pelo Rafael para o teste manual.
  *
- * Esqueleto criado na feature/frontend-principal. O conteúdo vem na
- * feature/frontend-emissao-senhas. O construtor já é o combinado: não mude os parâmetros,
- * porque a TelaPrincipal cria esta tela assim.
+ * Os eventos que o formulário ainda não tinha (as outras 3 checkboxes e o
+ * windowActivated) são registrados no construtor, para não mexer no .form.
  */
 public class TelaEmitirSenha extends javax.swing.JFrame {
 
-    private final SistemaFila sistemaFila;
+    private final SenhaController senhaController;
+    private final ServicoController servicoController;
 
-    public TelaEmitirSenha(SistemaFila sistemaFila) {
-        this.sistemaFila = sistemaFila;
+    // O combo mostra os nomes; esta lista guarda os serviços na mesma ordem.
+    private final List<ServicoDTO> servicos = new ArrayList<>();
+
+    public TelaEmitirSenha(SenhaController senhaController, ServicoController servicoController) {
+        this.senhaController = senhaController;
+        this.servicoController = servicoController;
         initComponents();
+
+        jCheckBox_gestante.addActionListener(e -> atualizarTipo());
+        jCheckBox_pcd.addActionListener(e -> atualizarTipo());
+        jCheckBox_lactante.addActionListener(e -> atualizarTipo());
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
+                    carregarServicos();
+                }
+            }
+        });
+
+        atualizarTipo();
+    }
+
+    /** Recarrega o combo de serviços (algum pode ter sido cadastrado em outra tela). */
+    private void carregarServicos() {
+        Object escolhido = jComboBox_servico.getSelectedItem();
+        servicos.clear();
+        jComboBox_servico.removeAllItems();
+        try {
+            for (ServicoDTO servico : servicoController.listar()) {
+                servicos.add(servico);
+                jComboBox_servico.addItem(servico.getNome());
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao ler os serviços: " + e.getMessage());
+        }
+        if (escolhido != null) {
+            jComboBox_servico.setSelectedItem(escolhido);
+        }
+    }
+
+    /** Prioritário se marcar qualquer uma das 4 opções. */
+    private boolean ehPrioritario() {
+        return jCheckBox_idoso.isSelected() || jCheckBox_gestante.isSelected()
+                || jCheckBox_pcd.isSelected() || jCheckBox_lactante.isSelected();
+    }
+
+    private void atualizarTipo() {
+        jLabel_tipoAtendimento.setText(ehPrioritario() ? "Atendimento: Prioritário" : "Atendimento: Normal");
+    }
+
+    private void limpar() {
+        jTextField_nome.setText("");
+        jCheckBox_idoso.setSelected(false);
+        jCheckBox_gestante.setSelected(false);
+        jCheckBox_pcd.setSelected(false);
+        jCheckBox_lactante.setSelected(false);
+        atualizarTipo();
+        jTextField_nome.requestFocus();
     }
 
     /**
@@ -46,17 +112,19 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         setTitle("Emitir senha");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setText("Emitir senha");
 
-        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Informe os dados para emitir uma senha:");
 
-        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
         jLabel3.setText("Nome:");
 
-        jLabel4.setForeground(new java.awt.Color(0, 0, 0));
         jLabel4.setText("Serviço:");
+
+        jComboBox_servico.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jComboBox_servicoActionPerformed(evt);
+            }
+        });
 
         jCheckBox_idoso.setText("Idoso");
         jCheckBox_idoso.addActionListener(new java.awt.event.ActionListener() {
@@ -73,7 +141,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
 
         jLabel_tipoAtendimento.setBackground(new java.awt.Color(204, 204, 255));
         jLabel_tipoAtendimento.setFont(new java.awt.Font("Segoe UI", 0, 18)); // NOI18N
-        jLabel_tipoAtendimento.setForeground(new java.awt.Color(0, 0, 0));
         jLabel_tipoAtendimento.setText("Tipo de atendimento...");
 
         jButton_limpar.setText("Limpar");
@@ -171,16 +238,49 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jCheckBox_idosoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jCheckBox_idosoActionPerformed
-        // TODO add your handling code here:
+        atualizarTipo();
     }//GEN-LAST:event_jCheckBox_idosoActionPerformed
 
     private void jButton_limparActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_limparActionPerformed
-        // TODO add your handling code here:
+        limpar();
     }//GEN-LAST:event_jButton_limparActionPerformed
 
     private void jButton_emitirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_emitirActionPerformed
-        // TODO add your handling code here:
+        String nome = jTextField_nome.getText().trim();
+        if (nome.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe o nome do cliente.");
+            return;
+        }
+        int indice = jComboBox_servico.getSelectedIndex();
+        if (indice == -1) {
+            JOptionPane.showMessageDialog(this, "Escolha um serviço (cadastre um na tela Serviços, se não houver).");
+            return;
+        }
+
+        Prioridade prioridade = ehPrioritario() ? Prioridade.PRIORITARIO : Prioridade.NORMAL;
+        try {
+            SenhaDTO senha = senhaController.emitirSenha(nome, servicos.get(indice).getId(), prioridade);
+
+            // Posição = lugar da senha na lista de aguardando, na estratégia atual da fila.
+            int posicao = 0;
+            List<SenhaDTO> fila = senhaController.listarAguardando();
+            for (int i = 0; i < fila.size(); i++) {
+                if (fila.get(i).getNumero().equals(senha.getNumero())) {
+                    posicao = i + 1;
+                }
+            }
+            // TODO: espera estimada, quando o backend tiver um método para isso.
+            JOptionPane.showMessageDialog(this,
+                    "Senha " + senha.getNumero() + " emitida.\nPosição na fila: " + posicao);
+            limpar();
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
     }//GEN-LAST:event_jButton_emitirActionPerformed
+
+    private void jComboBox_servicoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jComboBox_servicoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_jComboBox_servicoActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;

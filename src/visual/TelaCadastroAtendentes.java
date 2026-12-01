@@ -1,21 +1,115 @@
 package visual;
 
-import service.SistemaFila;
+import Controller.AtendenteController;
+import dto.AtendenteDTO;
+import java.io.IOException;
+import javax.swing.JOptionPane;
+import javax.swing.table.DefaultTableModel;
 
 /**
- * Tela "Atendentes" — dono: Vinhal.
+ * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita
+ * pelo Rafael para o teste manual.
  *
- * Esqueleto criado na feature/frontend-principal. O conteúdo vem na
- * feature/frontend-cadastros. O construtor já é o combinado: não mude os parâmetros,
- * porque a TelaPrincipal cria esta tela assim.
+ * O formulário não tinha eventos; eles são registrados no construtor, para
+ * não mexer no .form.
  */
 public class TelaCadastroAtendentes extends javax.swing.JFrame {
 
-    private final SistemaFila sistemaFila;
+    private final AtendenteController atendenteController;
 
-    public TelaCadastroAtendentes(SistemaFila sistemaFila) {
-        this.sistemaFila = sistemaFila;
+    // id do atendente escolhido na tabela; -1 = cadastrando um novo.
+    private int idSelecionado = -1;
+
+    public TelaCadastroAtendentes(AtendenteController atendenteController) {
+        this.atendenteController = atendenteController;
         initComponents();
+
+        jButton_novo.addActionListener(e -> novo());
+        jButton_salvar.addActionListener(e -> salvar());
+        jButton_excluir.addActionListener(e -> excluir());
+        jTable_atendentes.getSelectionModel().addListSelectionListener(e -> {
+            if (!e.getValueIsAdjusting()) {
+                preencherCampos();
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowActivated(java.awt.event.WindowEvent evt) {
+                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
+                    carregar();
+                }
+            }
+        });
+    }
+
+    private void carregar() {
+        DefaultTableModel modelo = (DefaultTableModel) jTable_atendentes.getModel();
+        modelo.setRowCount(0);
+        try {
+            for (AtendenteDTO atendente : atendenteController.listar()) {
+                // TODO: guichê, quando o backend tiver esse campo.
+                modelo.addRow(new Object[] {atendente.getId(), atendente.getNome(), "—"});
+            }
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao ler os atendentes: " + e.getMessage());
+        }
+    }
+
+    /** Clicou numa linha: mostra o atendente nos campos para editar. */
+    private void preencherCampos() {
+        int linha = jTable_atendentes.getSelectedRow();
+        if (linha == -1) {
+            return;
+        }
+        idSelecionado = (Integer) jTable_atendentes.getValueAt(linha, 0);
+        jTextField_nome.setText(String.valueOf(jTable_atendentes.getValueAt(linha, 1)));
+    }
+
+    private void novo() {
+        idSelecionado = -1;
+        jTextField_nome.setText("");
+        jTable_atendentes.clearSelection();
+        jTextField_nome.requestFocus();
+    }
+
+    private void salvar() {
+        String nome = jTextField_nome.getText().trim();
+        if (nome.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Informe o nome do atendente.");
+            return;
+        }
+        // TODO: enviar o guichê (jSpinner_guiche) quando o backend aceitar esse campo.
+        try {
+            if (idSelecionado == -1) {
+                atendenteController.cadastrar(nome);
+            } else {
+                atendenteController.atualizar(idSelecionado, nome);
+            }
+            carregar();
+            novo();
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
+    }
+
+    private void excluir() {
+        if (idSelecionado == -1) {
+            JOptionPane.showMessageDialog(this, "Selecione um atendente na tabela.");
+            return;
+        }
+        int resposta = JOptionPane.showConfirmDialog(this, "Excluir o atendente selecionado?",
+                "Excluir atendente", JOptionPane.YES_NO_OPTION);
+        if (resposta != JOptionPane.YES_OPTION) {
+            return;
+        }
+        try {
+            atendenteController.excluir(idSelecionado);
+            carregar();
+            novo();
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
     }
 
     /**

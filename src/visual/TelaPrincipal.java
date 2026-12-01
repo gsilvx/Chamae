@@ -1,6 +1,10 @@
 package visual;
 
-import service.Indicadores;
+import Controller.AtendenteController;
+import Controller.AtendimentoController;
+import Controller.IndicadoresController;
+import Controller.SenhaController;
+import Controller.ServicoController;
 import service.SistemaFila;
 
 /**
@@ -13,7 +17,11 @@ import service.SistemaFila;
 public class TelaPrincipal extends javax.swing.JFrame {
 
     private final SistemaFila sistemaFila;
-    private final Indicadores indicadores;
+    private final SenhaController senhaController;
+    private final AtendenteController atendenteController;
+    private final AtendimentoController atendimentoController;
+    private final IndicadoresController indicadoresController;
+    private final ServicoController servicoController;
 
     // Guardamos cada janela para não abrir duas iguais.
     private TelaEmitirSenha telaEmitirSenha;
@@ -24,9 +32,15 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private TelaSimulacao telaSimulacao;
     private PainelChamada painelChamada;
 
-    public TelaPrincipal(SistemaFila sistemaFila, Indicadores indicadores) {
+    public TelaPrincipal(SistemaFila sistemaFila, SenhaController senhaController,
+            AtendenteController atendenteController, AtendimentoController atendimentoController,
+            IndicadoresController indicadoresController, ServicoController servicoController) {
         this.sistemaFila = sistemaFila;
-        this.indicadores = indicadores;
+        this.senhaController = senhaController;
+        this.atendenteController = atendenteController;
+        this.atendimentoController = atendimentoController;
+        this.indicadoresController = indicadoresController;
+        this.servicoController = servicoController;
         initComponents();
     }
 
@@ -168,35 +182,35 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private void btnEmitirSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmitirSenhaActionPerformed
         // isDisplayable() fica false depois que a janela é fechada (dispose).
         if (telaEmitirSenha == null || !telaEmitirSenha.isDisplayable()) {
-            telaEmitirSenha = new TelaEmitirSenha(sistemaFila);
+            telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController);
         }
         mostrar(telaEmitirSenha);
     }//GEN-LAST:event_btnEmitirSenhaActionPerformed
 
     private void btnFilaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilaActionPerformed
         if (telaFila == null || !telaFila.isDisplayable()) {
-            telaFila = new TelaFila(sistemaFila);
+            telaFila = new TelaFila(senhaController, atendenteController, atendimentoController);
         }
         mostrar(telaFila);
     }//GEN-LAST:event_btnFilaActionPerformed
 
     private void btnAtendentesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtendentesActionPerformed
         if (telaCadastroAtendentes == null || !telaCadastroAtendentes.isDisplayable()) {
-            telaCadastroAtendentes = new TelaCadastroAtendentes(sistemaFila);
+            telaCadastroAtendentes = new TelaCadastroAtendentes(atendenteController);
         }
         mostrar(telaCadastroAtendentes);
     }//GEN-LAST:event_btnAtendentesActionPerformed
 
     private void btnServicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnServicosActionPerformed
         if (telaCadastroServicos == null || !telaCadastroServicos.isDisplayable()) {
-            telaCadastroServicos = new TelaCadastroServicos(sistemaFila);
+            telaCadastroServicos = new TelaCadastroServicos(servicoController);
         }
         mostrar(telaCadastroServicos);
     }//GEN-LAST:event_btnServicosActionPerformed
 
     private void btnIndicadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIndicadoresActionPerformed
         if (telaIndicadores == null || !telaIndicadores.isDisplayable()) {
-            telaIndicadores = new TelaIndicadores(sistemaFila, indicadores);
+            telaIndicadores = new TelaIndicadores(indicadoresController);
         }
         mostrar(telaIndicadores);
     }//GEN-LAST:event_btnIndicadoresActionPerformed
@@ -210,7 +224,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     private void btnAbrirPainelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAbrirPainelActionPerformed
         if (painelChamada == null || !painelChamada.isDisplayable()) {
-            painelChamada = new PainelChamada(sistemaFila);
+            painelChamada = new PainelChamada(atendimentoController, atendenteController);
         }
         mostrar(painelChamada);
     }//GEN-LAST:event_btnAbrirPainelActionPerformed

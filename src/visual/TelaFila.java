@@ -1,6 +1,20 @@
 package visual;
 
-import service.SistemaFila;
+import Controller.AtendenteController;
+import Controller.AtendimentoController;
+import Controller.SenhaController;
+import dto.AtendenteDTO;
+import dto.AtendimentoDTO;
+import dto.SenhaDTO;
+import enums.ModoFila;
+import enums.Prioridade;
+import enums.StatusAtendente;
+import java.io.IOException;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -8,23 +22,32 @@ import javax.swing.table.DefaultTableModel;
  * Tela "Fila" — dono: Rafael.
  *
  * Mostra as senhas aguardando (na ordem FIFO ou Prioridade), chama a próxima
- * senha para um atendente livre e finaliza ou cancela os atendimentos.
- *
- * Por enquanto a tela só tem o visual e as validações dos botões. Os pontos
- * marcados com TODO vão chamar os métodos do backend quando eles forem
- * combinados com o Guilherme e o João.
+ * senha para um atendente livre e finaliza os atendimentos. Os dados vêm dos
+ * controllers do backend; a tela só mostra e repassa os cliques.
  */
 public class TelaFila extends javax.swing.JFrame {
 
-    private final SistemaFila sistemaFila;
+    private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
+
+    private final SenhaController senhaController;
+    private final AtendenteController atendenteController;
+    private final AtendimentoController atendimentoController;
+
+    // O combo e a tabela "Em atendimento" mostram textos; estas listas guardam
+    // os objetos na mesma ordem, para saber qual foi escolhido (pelo índice).
+    private final List<AtendenteDTO> atendentesLivres = new ArrayList<>();
+    private final List<AtendimentoDTO> emAtendimento = new ArrayList<>();
 
     // A cada 30 s a tabela de aguardando é recarregada, para a coluna Espera
     // não ficar parada. javax.swing.Timer roda na thread da tela.
     private final javax.swing.Timer timerEspera =
             new javax.swing.Timer(30000, e -> carregarAguardando());
 
-    public TelaFila(SistemaFila sistemaFila) {
-        this.sistemaFila = sistemaFila;
+    public TelaFila(SenhaController senhaController, AtendenteController atendenteController,
+            AtendimentoController atendimentoController) {
+        this.senhaController = senhaController;
+        this.atendenteController = atendenteController;
+        this.atendimentoController = atendimentoController;
         initComponents();
         timerEspera.start();
     }
@@ -34,40 +57,72 @@ public class TelaFila extends javax.swing.JFrame {
     /** Recarrega as duas tabelas e o combo. */
     private void carregarDados() {
         carregarAguardando();
-        carregarAtendentesLivres();
-        carregarEmAtendimento();
-    }
-
-    /** true = estratégia Prioridade; false = FIFO. */
-    private boolean usarPrioridade() {
-        return rbPrioridade.isSelected();
+        try {
+            carregarAtendentesLivres();
+            carregarEmAtendimento();
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(this, "Erro ao ler os dados: " + e.getMessage());
+        }
     }
 
     private void carregarAguardando() {
+        // Avisa o backend a estratégia escolhida; ele devolve a lista já na ordem de chamada.
+        senhaController.alterarModo(rbPrioridade.isSelected() ? ModoFila.PRIORIDADE : ModoFila.FIFO);
+
         DefaultTableModel modelo = (DefaultTableModel) tblAguardando.getModel();
         modelo.setRowCount(0); // limpa a tabela
 
-        // TODO: trocar pelo método do backend que lista as senhas aguardando,
-        // já na ordem da estratégia escolhida (usarPrioridade()). Para cada senha:
-        // modelo.addRow(new Object[] {senha, cliente, servico, tipo, chegada, espera});
+        for (SenhaDTO senha : senhaController.listarAguardando()) {
+            String tipo = (senha.getPrioridade() == Prioridade.PRIORITARIO) ? "Prioritário" : "Normal";
+            long espera = Duration.between(senha.getHorarioChegada(), LocalDateTime.now()).toMinutes();
+            modelo.addRow(new Object[] {
+                senha.getNumero(),
+                senha.getNomeCliente(),
+                senha.getNomeServico(),
+                tipo,
+                senha.getHorarioChegada().format(FORMATO_HORA),
+                espera + " min"
+            });
+        }
 
         lblAguardando.setText("Aguardando: " + modelo.getRowCount());
     }
 
-    private void carregarAtendentesLivres() {
+    private void carregarAtendentesLivres() throws IOException {
+        atendentesLivres.clear();
         cmbAtendente.removeAllItems();
 
-        // TODO: trocar pelo método do backend que lista os atendentes livres.
-        // Para cada atendente: cmbAtendente.addItem(nome + " — Guichê " + guiche);
+        for (AtendenteDTO atendente : atendenteController.listar()) {
+            if (atendente.getStatusAtendente() == StatusAtendente.DISPONIVEL) {
+                atendentesLivres.add(atendente);
+                // TODO: mostrar também o guichê quando o backend tiver esse campo.
+                cmbAtendente.addItem(atendente.getNome());
+            }
+        }
     }
 
-    private void carregarEmAtendimento() {
+    private void carregarEmAtendimento() throws IOException {
+        emAtendimento.clear();
         DefaultTableModel modelo = (DefaultTableModel) tblEmAtendimento.getModel();
         modelo.setRowCount(0);
 
-        // TODO: trocar pelo método do backend que lista os atendimentos em andamento.
-        // Para cada atendimento:
-        // modelo.addRow(new Object[] {senha, cliente, atendente, guiche, inicio});
+        for (AtendimentoDTO atendimento : atendimentoController.listar()) {
+            if (atendimento.getFim() == null) { // ainda não foi finalizado
+                emAtendimento.add(atendimento);
+                modelo.addRow(new Object[] {
+                    atendimento.getNumeroSenha(),
+                    "—", // TODO: o atendimento do backend ainda não traz o nome do cliente
+                    nomeDoAtendente(atendimento.getIdAtendente()),
+                    "—", // TODO: guichê, quando o backend tiver esse campo
+                    atendimento.getInicio().format(FORMATO_HORA)
+                });
+            }
+        }
+    }
+
+    private String nomeDoAtendente(int id) throws IOException {
+        AtendenteDTO atendente = atendenteController.buscarPorId(id);
+        return (atendente == null) ? "?" : atendente.getNome();
     }
 
     /**
@@ -264,6 +319,11 @@ public class TelaFila extends javax.swing.JFrame {
     // ===================== EVENTOS =====================
 
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
+        // Voltando de um aviso (JOptionPane) desta própria tela, não recarrega:
+        // se o aviso fosse um erro, ele apareceria de novo sem parar.
+        if (evt.getOppositeWindow() instanceof java.awt.Dialog) {
+            return;
+        }
         // Sempre que a janela volta a ficar ativa, relê tudo: algo pode ter
         // mudado em outra tela (ex.: uma senha emitida).
         carregarDados();
@@ -282,15 +342,26 @@ public class TelaFila extends javax.swing.JFrame {
     }//GEN-LAST:event_rbPrioridadeActionPerformed
 
     private void btnChamarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnChamarActionPerformed
-        if (cmbAtendente.getSelectedItem() == null) {
+        int indice = cmbAtendente.getSelectedIndex();
+        if (indice == -1) {
             JOptionPane.showMessageDialog(this, "Nenhum atendente livre.");
             return;
         }
+        AtendenteDTO atendente = atendentesLivres.get(indice);
 
-        // TODO: trocar pelo método do backend que chama a próxima senha para o
-        // atendente escolhido, na estratégia escolhida (usarPrioridade()).
-        // Se o backend recusar, ele lança uma exceção:
-        // JOptionPane.showMessageDialog(this, e.getMessage());
+        try {
+            // 1) A fila marca a próxima senha (na estratégia escolhida) como em atendimento.
+            SenhaDTO senha = senhaController.chamarProximo();
+            if (senha == null) {
+                JOptionPane.showMessageDialog(this, "Não há senhas aguardando.");
+                return;
+            }
+            // 2) Registra o atendimento dessa senha com o atendente escolhido.
+            // TODO: pedir ao backend um método só que faça os dois passos juntos.
+            atendimentoController.iniciarAtendimento(atendente.getId(), senha.getNumero());
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
 
         carregarDados();
     }//GEN-LAST:event_btnChamarActionPerformed
@@ -302,7 +373,11 @@ public class TelaFila extends javax.swing.JFrame {
             return;
         }
 
-        // TODO: trocar pelo método do backend que finaliza o atendimento desta linha.
+        try {
+            atendimentoController.finalizarAtendimento(emAtendimento.get(linha).getId());
+        } catch (IOException | RuntimeException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage());
+        }
 
         carregarDados();
     }//GEN-LAST:event_btnFinalizarActionPerformed
@@ -314,17 +389,12 @@ public class TelaFila extends javax.swing.JFrame {
             return;
         }
 
-        String senha = String.valueOf(tblEmAtendimento.getValueAt(linha, 0));
-        int resposta = JOptionPane.showConfirmDialog(this,
-                "Cancelar o atendimento da senha " + senha + "?",
-                "Cancelar atendimento", JOptionPane.YES_NO_OPTION);
-        if (resposta != JOptionPane.YES_OPTION) {
-            return;
-        }
-
-        // TODO: trocar pelo método do backend que cancela o atendimento desta linha.
-
-        carregarDados();
+        // TODO: o backend ainda não tem como cancelar um atendimento em andamento
+        // (o cancelarSenha só vale para senha aguardando). Quando tiver:
+        // 1) pedir confirmação com JOptionPane.showConfirmDialog;
+        // 2) chamar o método do backend; 3) carregarDados().
+        JOptionPane.showMessageDialog(this,
+                "Cancelar um atendimento em andamento ainda não está disponível.");
     }//GEN-LAST:event_btnCancelarActionPerformed
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
