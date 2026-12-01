@@ -1,4 +1,6 @@
 package enums;
 
-public class Prioridade {
+public enum Prioridade {
+    NORMAL,
+    PRIORITARIO
 }
