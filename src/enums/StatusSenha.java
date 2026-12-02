@@ -1,4 +1,8 @@
 package enums;
 
-public class StatusSenha {
+public enum StatusSenha {
+    AGUARDANDO,
+    EM_ATENDIMENTO,
+    CONCLUIDA,
+    CANCELADA
 }
