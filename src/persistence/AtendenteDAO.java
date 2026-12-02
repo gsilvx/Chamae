@@ -54,7 +54,7 @@ public class AtendenteDAO implements IAtendente {
                 int guiche = Integer.parseInt(dados[2]);
 
                 StatusAtendente status
-                        = StatusAtendente.valueOf(dados[2]);
+                        = StatusAtendente.valueOf(dados[3]);
 
                 Atendente atendente
                         = new Atendente(nome, id, guiche, status);
