@@ -32,6 +32,7 @@ public class TelaFila extends javax.swing.JFrame {
     private final SenhaController senhaController;
     private final AtendenteController atendenteController;
     private final AtendimentoController atendimentoController;
+    private final TelaPrincipal telaPrincipal;
 
     // O combo e a tabela "Em atendimento" mostram textos; estas listas guardam
     // os objetos na mesma ordem, para saber qual foi escolhido (pelo índice).
@@ -40,21 +41,24 @@ public class TelaFila extends javax.swing.JFrame {
 
     // A cada 30 s a tabela de aguardando é recarregada, para a coluna Espera
     // não ficar parada. javax.swing.Timer roda na thread da tela.
-    private final javax.swing.Timer timerEspera =
-            new javax.swing.Timer(30000, e -> carregarAguardando());
+    private final javax.swing.Timer timerEspera
+            = new javax.swing.Timer(30000, e -> carregarAguardando());
 
     public TelaFila(SenhaController senhaController, AtendenteController atendenteController,
-            AtendimentoController atendimentoController) {
+            AtendimentoController atendimentoController, TelaPrincipal telaPrincipal) {
         this.senhaController = senhaController;
         this.atendenteController = atendenteController;
         this.atendimentoController = atendimentoController;
+        this.telaPrincipal = telaPrincipal;
+        
         initComponents();
         timerEspera.start();
     }
 
     // ===================== CARREGAR OS DADOS =====================
-
-    /** Recarrega as duas tabelas e o combo. */
+    /**
+     * Recarrega as duas tabelas e o combo.
+     */
     private void carregarDados() {
         carregarAguardando();
         try {
@@ -75,7 +79,7 @@ public class TelaFila extends javax.swing.JFrame {
         for (SenhaDTO senha : senhaController.listarAguardando()) {
             String tipo = (senha.getPrioridade() == Prioridade.PRIORITARIO) ? "Prioritário" : "Normal";
             long espera = Duration.between(senha.getHorarioChegada(), LocalDateTime.now()).toMinutes();
-            modelo.addRow(new Object[] {
+            modelo.addRow(new Object[]{
                 senha.getNumero(),
                 senha.getNomeCliente(),
                 senha.getNomeServico(),
@@ -109,7 +113,7 @@ public class TelaFila extends javax.swing.JFrame {
         for (AtendimentoDTO atendimento : atendimentoController.listar()) {
             if (atendimento.getFim() == null) { // ainda não foi finalizado
                 emAtendimento.add(atendimento);
-                modelo.addRow(new Object[] {
+                modelo.addRow(new Object[]{
                     atendimento.getNumeroSenha(),
                     "—", // TODO: o atendimento do backend ainda não traz o nome do cliente
                     nomeDoAtendente(atendimento.getIdAtendente()),
@@ -150,6 +154,7 @@ public class TelaFila extends javax.swing.JFrame {
         tblEmAtendimento = new javax.swing.JTable();
         btnFinalizar = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
+        jButton_voltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Fila");
@@ -251,6 +256,13 @@ public class TelaFila extends javax.swing.JFrame {
             }
         });
 
+        jButton_voltar.setText("Voltar");
+        jButton_voltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_voltarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -259,7 +271,7 @@ public class TelaFila extends javax.swing.JFrame {
                 .addGap(20, 20, 20)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrollAguardando, javax.swing.GroupLayout.DEFAULT_SIZE, 860, Short.MAX_VALUE)
-                    .addComponent(scrollEmAtendimento, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addComponent(scrollEmAtendimento)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblEstrategia)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -268,19 +280,23 @@ public class TelaFila extends javax.swing.JFrame {
                         .addComponent(rbPrioridade)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(lblAguardando))
-                    .addComponent(lblSenhasAguardando)
-                    .addGroup(layout.createSequentialGroup()
-                        .addComponent(lblAtendente)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmbAtendente, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnChamar))
-                    .addComponent(lblEmAtendimento)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jButton_voltar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnFinalizar)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnCancelar)))
+                        .addComponent(btnCancelar))
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(lblSenhasAguardando)
+                            .addGroup(layout.createSequentialGroup()
+                                .addComponent(lblAtendente)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(cmbAtendente, javax.swing.GroupLayout.PREFERRED_SIZE, 240, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(btnChamar))
+                            .addComponent(lblEmAtendimento))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addGap(20, 20, 20))
         );
         layout.setVerticalGroup(
@@ -292,24 +308,29 @@ public class TelaFila extends javax.swing.JFrame {
                     .addComponent(rbFifo)
                     .addComponent(rbPrioridade)
                     .addComponent(lblAguardando))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addComponent(lblSenhasAguardando)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollAguardando, javax.swing.GroupLayout.DEFAULT_SIZE, 260, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblAtendente)
                     .addComponent(cmbAtendente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnChamar))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addComponent(lblEmAtendimento)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollEmAtendimento, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnFinalizar)
-                    .addComponent(btnCancelar))
-                .addGap(20, 20, 20))
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(btnFinalizar)
+                            .addComponent(btnCancelar))
+                        .addGap(20, 20, 20))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addComponent(jButton_voltar)
+                        .addContainerGap())))
         );
 
         pack();
@@ -397,12 +418,18 @@ public class TelaFila extends javax.swing.JFrame {
                 "Cancelar um atendimento em andamento ainda não está disponível.");
     }//GEN-LAST:event_btnCancelarActionPerformed
 
+    private void jButton_voltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_voltarActionPerformed
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_jButton_voltarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnChamar;
     private javax.swing.JButton btnFinalizar;
     private javax.swing.JComboBox<String> cmbAtendente;
     private javax.swing.ButtonGroup grupoEstrategia;
+    private javax.swing.JButton jButton_voltar;
     private javax.swing.JLabel lblAguardando;
     private javax.swing.JLabel lblAtendente;
     private javax.swing.JLabel lblEmAtendimento;

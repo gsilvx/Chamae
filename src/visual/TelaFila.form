@@ -46,20 +46,26 @@
                       <EmptySpace max="32767" attributes="0"/>
                       <Component id="lblAguardando" min="-2" max="-2" attributes="0"/>
                   </Group>
-                  <Component id="lblSenhasAguardando" alignment="0" min="-2" max="-2" attributes="0"/>
-                  <Group type="102" alignment="0" attributes="0">
-                      <Component id="lblAtendente" min="-2" max="-2" attributes="0"/>
-                      <EmptySpace max="-2" attributes="0"/>
-                      <Component id="cmbAtendente" min="-2" pref="240" max="-2" attributes="0"/>
-                      <EmptySpace max="-2" attributes="0"/>
-                      <Component id="btnChamar" min="-2" max="-2" attributes="0"/>
-                  </Group>
-                  <Component id="lblEmAtendimento" alignment="0" min="-2" max="-2" attributes="0"/>
                   <Group type="102" alignment="1" attributes="0">
-                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      <Component id="jButton_voltar" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
                       <Component id="btnFinalizar" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="btnCancelar" min="-2" max="-2" attributes="0"/>
+                  </Group>
+                  <Group type="102" attributes="0">
+                      <Group type="103" groupAlignment="0" attributes="0">
+                          <Component id="lblSenhasAguardando" alignment="0" min="-2" max="-2" attributes="0"/>
+                          <Group type="102" alignment="0" attributes="0">
+                              <Component id="lblAtendente" min="-2" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="cmbAtendente" min="-2" pref="240" max="-2" attributes="0"/>
+                              <EmptySpace max="-2" attributes="0"/>
+                              <Component id="btnChamar" min="-2" max="-2" attributes="0"/>
+                          </Group>
+                          <Component id="lblEmAtendimento" alignment="0" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
                   </Group>
               </Group>
               <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
@@ -91,11 +97,19 @@
               <EmptySpace max="-2" attributes="0"/>
               <Component id="scrollEmAtendimento" min="-2" pref="140" max="-2" attributes="0"/>
               <EmptySpace max="-2" attributes="0"/>
-              <Group type="103" groupAlignment="3" attributes="0">
-                  <Component id="btnFinalizar" alignment="3" min="-2" max="-2" attributes="0"/>
-                  <Component id="btnCancelar" alignment="3" min="-2" max="-2" attributes="0"/>
+              <Group type="103" groupAlignment="0" attributes="0">
+                  <Group type="102" attributes="0">
+                      <Group type="103" groupAlignment="3" attributes="0">
+                          <Component id="btnFinalizar" alignment="3" min="-2" max="-2" attributes="0"/>
+                          <Component id="btnCancelar" alignment="3" min="-2" max="-2" attributes="0"/>
+                      </Group>
+                      <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
+                  </Group>
+                  <Group type="102" alignment="1" attributes="0">
+                      <Component id="jButton_voltar" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="-2" attributes="0"/>
+                  </Group>
               </Group>
-              <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
           </Group>
       </Group>
     </DimensionLayout>
@@ -103,7 +117,7 @@
   <SubComponents>
     <Component class="javax.swing.JLabel" name="lblEstrategia">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Estratégia:"/>
+        <Property name="text" type="java.lang.String" value="Estrat&#xe9;gia:"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JRadioButton" name="rbFifo">
@@ -158,7 +172,7 @@
               <Table columnCount="6" rowCount="0">
                 <Column editable="false" title="Senha" type="java.lang.Object"/>
                 <Column editable="false" title="Cliente" type="java.lang.Object"/>
-                <Column editable="false" title="Serviço" type="java.lang.Object"/>
+                <Column editable="false" title="Servi&#xe7;o" type="java.lang.Object"/>
                 <Column editable="false" title="Tipo" type="java.lang.Object"/>
                 <Column editable="false" title="Chegada" type="java.lang.Object"/>
                 <Column editable="false" title="Espera" type="java.lang.Object"/>
@@ -181,7 +195,7 @@
     </Component>
     <Component class="javax.swing.JButton" name="btnChamar">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Chamar próxima"/>
+        <Property name="text" type="java.lang.String" value="Chamar pr&#xf3;xima"/>
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnChamarActionPerformed"/>
@@ -209,8 +223,8 @@
                 <Column editable="false" title="Senha" type="java.lang.Object"/>
                 <Column editable="false" title="Cliente" type="java.lang.Object"/>
                 <Column editable="false" title="Atendente" type="java.lang.Object"/>
-                <Column editable="false" title="Guichê" type="java.lang.Object"/>
-                <Column editable="false" title="Início" type="java.lang.Object"/>
+                <Column editable="false" title="Guich&#xea;" type="java.lang.Object"/>
+                <Column editable="false" title="In&#xed;cio" type="java.lang.Object"/>
               </Table>
             </Property>
             <Property name="selectionMode" type="int" value="0"/>
@@ -232,6 +246,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnCancelarActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="jButton_voltar">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Voltar"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_voltarActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>

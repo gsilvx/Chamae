@@ -43,7 +43,8 @@
                       </Group>
                   </Group>
                   <Group type="102" alignment="1" attributes="0">
-                      <EmptySpace min="0" pref="0" max="32767" attributes="0"/>
+                      <Component id="jButton_voltar3" min="-2" max="-2" attributes="0"/>
+                      <EmptySpace max="32767" attributes="0"/>
                       <Component id="lblAtualizado" min="-2" max="-2" attributes="0"/>
                       <EmptySpace max="-2" attributes="0"/>
                       <Component id="btnAtualizar" min="-2" max="-2" attributes="0"/>
@@ -72,6 +73,7 @@
               <Group type="103" groupAlignment="3" attributes="0">
                   <Component id="lblAtualizado" alignment="3" min="-2" max="-2" attributes="0"/>
                   <Component id="btnAtualizar" alignment="3" min="-2" max="-2" attributes="0"/>
+                  <Component id="jButton_voltar3" alignment="3" min="-2" max="-2" attributes="0"/>
               </Group>
               <EmptySpace min="-2" pref="20" max="-2" attributes="0"/>
           </Group>
@@ -102,17 +104,17 @@
         </Component>
         <Component class="javax.swing.JLabel" name="lblTituloEspera">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Espera média"/>
+            <Property name="text" type="java.lang.String" value="Espera m&#xe9;dia"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblTituloDuracao">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Duração média"/>
+            <Property name="text" type="java.lang.String" value="Dura&#xe7;&#xe3;o m&#xe9;dia"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblTituloTaxa">
           <Properties>
-            <Property name="text" type="java.lang.String" value="Taxa de conclusão"/>
+            <Property name="text" type="java.lang.String" value="Taxa de conclus&#xe3;o"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblConcluidos">
@@ -120,7 +122,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="—"/>
+            <Property name="text" type="java.lang.String" value="&#x2014;"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblEspera">
@@ -128,7 +130,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="—"/>
+            <Property name="text" type="java.lang.String" value="&#x2014;"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblDuracao">
@@ -136,7 +138,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="—"/>
+            <Property name="text" type="java.lang.String" value="&#x2014;"/>
           </Properties>
         </Component>
         <Component class="javax.swing.JLabel" name="lblTaxa">
@@ -144,7 +146,7 @@
             <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
               <Font name="Segoe UI" size="24" style="1"/>
             </Property>
-            <Property name="text" type="java.lang.String" value="—"/>
+            <Property name="text" type="java.lang.String" value="&#x2014;"/>
           </Properties>
         </Component>
       </SubComponents>
@@ -154,7 +156,7 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Atendimentos por serviço"/>
+        <Property name="text" type="java.lang.String" value="Atendimentos por servi&#xe7;o"/>
       </Properties>
     </Component>
     <Container class="javax.swing.JScrollPane" name="scrollPorServico">
@@ -168,7 +170,7 @@
           <Properties>
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
               <Table columnCount="2" rowCount="0">
-                <Column editable="false" title="Serviço" type="java.lang.Object"/>
+                <Column editable="false" title="Servi&#xe7;o" type="java.lang.Object"/>
                 <Column editable="false" title="Atendimentos" type="java.lang.Object"/>
               </Table>
             </Property>
@@ -182,7 +184,7 @@
         <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
           <Font name="Segoe UI" size="14" style="1"/>
         </Property>
-        <Property name="text" type="java.lang.String" value="Espera média: Normal × Prioritário"/>
+        <Property name="text" type="java.lang.String" value="Espera m&#xe9;dia: Normal &#xd7; Priorit&#xe1;rio"/>
       </Properties>
     </Component>
     <Container class="javax.swing.JScrollPane" name="scrollPorTipo">
@@ -197,7 +199,7 @@
             <Property name="model" type="javax.swing.table.TableModel" editor="org.netbeans.modules.form.editors2.TableModelEditor">
               <Table columnCount="2" rowCount="0">
                 <Column editable="false" title="Tipo" type="java.lang.Object"/>
-                <Column editable="false" title="Espera média" type="java.lang.Object"/>
+                <Column editable="false" title="Espera m&#xe9;dia" type="java.lang.Object"/>
               </Table>
             </Property>
             <Property name="selectionMode" type="int" value="0"/>
@@ -207,7 +209,7 @@
     </Container>
     <Component class="javax.swing.JLabel" name="lblAtualizado">
       <Properties>
-        <Property name="text" type="java.lang.String" value="Atualizado às --:--"/>
+        <Property name="text" type="java.lang.String" value="Atualizado &#xe0;s --:--"/>
       </Properties>
     </Component>
     <Component class="javax.swing.JButton" name="btnAtualizar">
@@ -216,6 +218,14 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnAtualizarActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="jButton_voltar3">
+      <Properties>
+        <Property name="text" type="java.lang.String" value="Voltar"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="jButton_voltar3ActionPerformed"/>
       </Events>
     </Component>
   </SubComponents>

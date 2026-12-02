@@ -11,27 +11,30 @@ import javax.swing.table.DefaultTableModel;
 /**
  * Tela "Indicadores" — dono: Rafael.
  *
- * Mostra o resumo dos atendimentos (quantidade, espera média, duração média
- * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
- * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
+ * Mostra o resumo dos atendimentos (quantidade, espera média, duração média e
+ * taxa de conclusão) e duas tabelas: atendimentos por serviço e espera média
+ * dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
  *
- * O resumo vem do IndicadoresController. As duas tabelas ainda esperam
- * métodos do backend (marcados com TODO).
+ * O resumo vem do IndicadoresController. As duas tabelas ainda esperam métodos
+ * do backend (marcados com TODO).
  */
 public class TelaIndicadores extends javax.swing.JFrame {
 
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
 
     private final IndicadoresController indicadoresController;
+    private final TelaPrincipal telaPrincipal;
 
-    public TelaIndicadores(IndicadoresController indicadoresController) {
+    public TelaIndicadores(IndicadoresController indicadoresController, TelaPrincipal telaPrincipal) {
         this.indicadoresController = indicadoresController;
+        this.telaPrincipal = telaPrincipal;
         initComponents();
     }
 
     // ===================== CARREGAR OS DADOS =====================
-
-    /** Relê todos os indicadores e anota a hora da atualização. */
+    /**
+     * Relê todos os indicadores e anota a hora da atualização.
+     */
     private void carregarIndicadores() {
         carregarResumo();
         carregarPorServico();
@@ -72,8 +75,8 @@ public class TelaIndicadores extends javax.swing.JFrame {
 
         // TODO: trocar pelo método do backend que calcula a espera média por tipo.
         // Trocar o "—" pelo valor: String.format("%.1f min", espera)
-        modelo.addRow(new Object[] {"Normal", "—"});
-        modelo.addRow(new Object[] {"Prioritário", "—"});
+        modelo.addRow(new Object[]{"Normal", "—"});
+        modelo.addRow(new Object[]{"Prioritário", "—"});
     }
 
     /**
@@ -102,6 +105,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
         tblPorTipo = new javax.swing.JTable();
         lblAtualizado = new javax.swing.JLabel();
         btnAtualizar = new javax.swing.JButton();
+        jButton_voltar3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Indicadores");
@@ -195,6 +199,13 @@ public class TelaIndicadores extends javax.swing.JFrame {
             }
         });
 
+        jButton_voltar3.setText("Voltar");
+        jButton_voltar3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_voltar3ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -207,12 +218,13 @@ public class TelaIndicadores extends javax.swing.JFrame {
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblPorServico)
                             .addComponent(scrollPorServico, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGap(18, 18, 18)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                             .addComponent(lblPorTipo)
                             .addComponent(scrollPorTipo, javax.swing.GroupLayout.DEFAULT_SIZE, 420, Short.MAX_VALUE)))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jButton_voltar3)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(lblAtualizado)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnAtualizar)))
@@ -223,7 +235,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addGap(20, 20, 20)
                 .addComponent(pnlResumo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblPorServico)
                     .addComponent(lblPorTipo))
@@ -231,10 +243,11 @@ public class TelaIndicadores extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(scrollPorServico, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE)
                     .addComponent(scrollPorTipo, javax.swing.GroupLayout.DEFAULT_SIZE, 220, Short.MAX_VALUE))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(lblAtualizado)
-                    .addComponent(btnAtualizar))
+                    .addComponent(btnAtualizar)
+                    .addComponent(jButton_voltar3))
                 .addGap(20, 20, 20))
         );
 
@@ -258,8 +271,17 @@ public class TelaIndicadores extends javax.swing.JFrame {
         carregarIndicadores();
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
+    private void jButton_voltar3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_voltar3ActionPerformed
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_jButton_voltar3ActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnAtualizar;
+    private javax.swing.JButton jButton_voltar;
+    private javax.swing.JButton jButton_voltar1;
+    private javax.swing.JButton jButton_voltar2;
+    private javax.swing.JButton jButton_voltar3;
     private javax.swing.JLabel lblAtualizado;
     private javax.swing.JLabel lblConcluidos;
     private javax.swing.JLabel lblDuracao;
