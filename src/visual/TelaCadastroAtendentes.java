@@ -5,28 +5,29 @@ import dto.AtendenteDTO;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.SpinnerNumberModel;
 
 /**
- * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita
- * pelo Rafael para o teste manual.
+ * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita pelo
+ * Rafael para o teste manual.
  *
- * O formulário não tinha eventos; eles são registrados no construtor, para
- * não mexer no .form.
+ * O formulário não tinha eventos; eles são registrados no construtor, para não
+ * mexer no .form.s
  */
 public class TelaCadastroAtendentes extends javax.swing.JFrame {
 
     private final AtendenteController atendenteController;
-
+    private final TelaPrincipal telaPrincipal;
+    
     // id do atendente escolhido na tabela; -1 = cadastrando um novo.
     private int idSelecionado = -1;
 
-    public TelaCadastroAtendentes(AtendenteController atendenteController) {
+    public TelaCadastroAtendentes(AtendenteController atendenteController, TelaPrincipal telaPrincipal) {
         this.atendenteController = atendenteController;
+        this.telaPrincipal = telaPrincipal;
         initComponents();
 
-        // Guichê só aceita números a partir de 1.
-        jSpinner_guiche.setModel(new javax.swing.SpinnerNumberModel(1, 1, 999, 1));
-
+        jSpinner_guiche.setModel(new SpinnerNumberModel(1, 1, 999, 1));
         jButton_novo.addActionListener(e -> novo());
         jButton_salvar.addActionListener(e -> salvar());
         jButton_excluir.addActionListener(e -> excluir());
@@ -51,14 +52,16 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         modelo.setRowCount(0);
         try {
             for (AtendenteDTO atendente : atendenteController.listar()) {
-                modelo.addRow(new Object[] {atendente.getId(), atendente.getNome(), atendente.getGuiche()});
+                modelo.addRow(new Object[]{atendente.getId(), atendente.getNome(), atendente.getGuiche()});
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "Erro ao ler os atendentes: " + e.getMessage());
         }
     }
 
-    /** Clicou numa linha: mostra o atendente nos campos para editar. */
+    /**
+     * Clicou numa linha: mostra o atendente nos campos para editar.
+     */
     private void preencherCampos() {
         int linha = jTable_atendentes.getSelectedRow();
         if (linha == -1) {
@@ -66,7 +69,7 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         }
         idSelecionado = (Integer) jTable_atendentes.getValueAt(linha, 0);
         jTextField_nome.setText(String.valueOf(jTable_atendentes.getValueAt(linha, 1)));
-        jSpinner_guiche.setValue(jTable_atendentes.getValueAt(linha, 2));
+        jSpinner_guiche.setValue((Integer) jTable_atendentes.getValueAt(linha, 2));
     }
 
     private void novo() {
@@ -84,6 +87,7 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
             return;
         }
         int guiche = (Integer) jSpinner_guiche.getValue();
+
         try {
             if (idSelecionado == -1) {
                 atendenteController.cadastrar(nome, guiche);
@@ -136,6 +140,7 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         jScrollPane1 = new javax.swing.JScrollPane();
         jTable_atendentes = new javax.swing.JTable();
         jSpinner_guiche = new javax.swing.JSpinner();
+        jButton_voltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Atendentes");
@@ -172,6 +177,13 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         ));
         jScrollPane1.setViewportView(jTable_atendentes);
 
+        jButton_voltar.setText("Voltar");
+        jButton_voltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_voltarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -201,17 +213,21 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
                                             .addComponent(jButton_salvar)
                                             .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                             .addComponent(jButton_excluir))
-                                        .addComponent(jSpinner_guiche, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))))))
+                                        .addComponent(jSpinner_guiche, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))))
+                        .addGap(18, 18, 18)
+                        .addComponent(jButton_voltar))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(14, 14, 14)
                         .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addContainerGap(14, Short.MAX_VALUE))
+                .addContainerGap(13, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel1)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1)
+                    .addComponent(jButton_voltar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
                 .addGap(32, 32, 32)
@@ -236,10 +252,16 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jButton_voltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_voltarActionPerformed
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_jButton_voltarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton_excluir;
     private javax.swing.JButton jButton_novo;
     private javax.swing.JButton jButton_salvar;
+    private javax.swing.JButton jButton_voltar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

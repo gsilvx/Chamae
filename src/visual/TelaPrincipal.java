@@ -167,35 +167,35 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private void btnEmitirSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmitirSenhaActionPerformed
         // isDisplayable() fica false depois que a janela é fechada (dispose).
         if (telaEmitirSenha == null || !telaEmitirSenha.isDisplayable()) {
-            telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController);
+            telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController, indicadoresController, this);
         }
         mostrar(telaEmitirSenha);
     }//GEN-LAST:event_btnEmitirSenhaActionPerformed
 
     private void btnFilaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnFilaActionPerformed
         if (telaFila == null || !telaFila.isDisplayable()) {
-            telaFila = new TelaFila(senhaController, atendenteController, atendimentoController);
+            telaFila = new TelaFila(senhaController, atendenteController, atendimentoController, this);
         }
         mostrar(telaFila);
     }//GEN-LAST:event_btnFilaActionPerformed
 
     private void btnAtendentesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAtendentesActionPerformed
         if (telaCadastroAtendentes == null || !telaCadastroAtendentes.isDisplayable()) {
-            telaCadastroAtendentes = new TelaCadastroAtendentes(atendenteController);
+            telaCadastroAtendentes = new TelaCadastroAtendentes(atendenteController, this);
         }
         mostrar(telaCadastroAtendentes);
     }//GEN-LAST:event_btnAtendentesActionPerformed
 
     private void btnServicosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnServicosActionPerformed
         if (telaCadastroServicos == null || !telaCadastroServicos.isDisplayable()) {
-            telaCadastroServicos = new TelaCadastroServicos(servicoController);
+            telaCadastroServicos = new TelaCadastroServicos(servicoController, this);
         }
         mostrar(telaCadastroServicos);
     }//GEN-LAST:event_btnServicosActionPerformed
 
     private void btnIndicadoresActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnIndicadoresActionPerformed
         if (telaIndicadores == null || !telaIndicadores.isDisplayable()) {
-            telaIndicadores = new TelaIndicadores(indicadoresController);
+            telaIndicadores = new TelaIndicadores(indicadoresController, this);
         }
         mostrar(telaIndicadores);
     }//GEN-LAST:event_btnIndicadoresActionPerformed

@@ -16,12 +16,14 @@ import javax.swing.table.DefaultTableModel;
 public class TelaCadastroServicos extends javax.swing.JFrame {
 
     private final ServicoController servicoController;
+    private final TelaPrincipal telaPrincipal;
 
     // id do serviço escolhido na tabela; -1 = cadastrando um novo.
     private int idSelecionado = -1;
 
-    public TelaCadastroServicos(ServicoController servicoController) {
+    public TelaCadastroServicos(ServicoController servicoController, TelaPrincipal telaPrincipal) {
         this.servicoController = servicoController;
+        this.telaPrincipal = telaPrincipal;
         initComponents();
 
         jButton_novo.addActionListener(e -> novo());
@@ -137,6 +139,7 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         jButton_excluir = new javax.swing.JButton();
         jScrollPane3 = new javax.swing.JScrollPane();
         jTable_servicos = new javax.swing.JTable();
+        jButton_voltar = new javax.swing.JButton();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -190,15 +193,19 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         ));
         jScrollPane3.setViewportView(jTable_servicos);
 
+        jButton_voltar.setText("Voltar");
+        jButton_voltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_voltarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(layout.createSequentialGroup()
-                        .addGap(137, 137, 137)
-                        .addComponent(jLabel1))
                     .addGroup(layout.createSequentialGroup()
                         .addGap(166, 166, 166)
                         .addComponent(jLabel2))
@@ -221,12 +228,20 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
                         .addGap(26, 26, 26)
                         .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addContainerGap(43, Short.MAX_VALUE))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(137, 137, 137)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton_voltar)
+                .addGap(14, 14, 14))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel1)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel1)
+                    .addComponent(jButton_voltar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel2)
                 .addGap(31, 31, 31)
@@ -244,17 +259,23 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
                     .addComponent(jButton_novo))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(18, Short.MAX_VALUE))
+                .addContainerGap(17, Short.MAX_VALUE))
         );
 
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
+    private void jButton_voltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_voltarActionPerformed
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_jButton_voltarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton_excluir;
     private javax.swing.JButton jButton_novo;
     private javax.swing.JButton jButton_salvar;
+    private javax.swing.JButton jButton_voltar;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;

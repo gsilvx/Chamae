@@ -1,5 +1,6 @@
 package visual;
 
+import Controller.IndicadoresController;
 import Controller.SenhaController;
 import Controller.ServicoController;
 import dto.SenhaDTO;
@@ -11,23 +12,32 @@ import java.util.List;
 import javax.swing.JOptionPane;
 
 /**
- * Tela "Emitir senha" — dono: Vinhal (visual). Ligação com o backend feita
- * pelo Rafael para o teste manual.
+ * Tela "Emitir senha" — dono: Vinhal (visual). Ligação com o backend feita pelo
+ * Rafael para o teste manual.
  *
  * Os eventos que o formulário ainda não tinha (as outras 3 checkboxes e o
  * windowActivated) são registrados no construtor, para não mexer no .form.
  */
 public class TelaEmitirSenha extends javax.swing.JFrame {
 
+    // Isso é so uma estimariva, pois não 
+    private static final int MINUTOS_PADRAO = 5;
+    
+    private final TelaPrincipal telaPrincipal;
+
     private final SenhaController senhaController;
     private final ServicoController servicoController;
+    private final IndicadoresController indicadoresController;
 
     // O combo mostra os nomes; esta lista guarda os serviços na mesma ordem.
     private final List<ServicoDTO> servicos = new ArrayList<>();
 
-    public TelaEmitirSenha(SenhaController senhaController, ServicoController servicoController) {
+    public TelaEmitirSenha(SenhaController senhaController, ServicoController servicoController, IndicadoresController indicadoresController, TelaPrincipal telaPrincipal) {
         this.senhaController = senhaController;
         this.servicoController = servicoController;
+        this.indicadoresController = indicadoresController;
+        this.telaPrincipal = telaPrincipal;
+        
         initComponents();
 
         jCheckBox_gestante.addActionListener(e -> atualizarTipo());
@@ -46,7 +56,10 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         atualizarTipo();
     }
 
-    /** Recarrega o combo de serviços (algum pode ter sido cadastrado em outra tela). */
+    /**
+     * Recarrega o combo de serviços (algum pode ter sido cadastrado em outra
+     * tela).
+     */
     private void carregarServicos() {
         Object escolhido = jComboBox_servico.getSelectedItem();
         servicos.clear();
@@ -64,10 +77,26 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         }
     }
 
-    /** Prioritário se marcar qualquer uma das 4 opções. */
+    /**
+     * Prioritário se marcar qualquer uma das 4 opções.
+     */
     private boolean ehPrioritario() {
         return jCheckBox_idoso.isSelected() || jCheckBox_gestante.isSelected()
                 || jCheckBox_pcd.isSelected() || jCheckBox_lactante.isSelected();
+    }
+
+    private int minutosPorAtendimento() {
+        if (indicadoresController != null) {
+            try {
+                double media = indicadoresController.gerarIndicadores().getDuracaoMedia();
+                if (media > 0) {
+                    return (int) Math.ceil(media);
+                }
+            } catch (IOException | RuntimeException e) {
+                // sem a média real, cai no padrão logo abaixo
+            }
+        }
+        return MINUTOS_PADRAO;
     }
 
     private void atualizarTipo() {
@@ -107,6 +136,7 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         jLabel_tipoAtendimento = new javax.swing.JLabel();
         jButton_limpar = new javax.swing.JButton();
         jButton_emitir = new javax.swing.JButton();
+        jButton_voltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Emitir senha");
@@ -157,37 +187,39 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
             }
         });
 
+        jButton_voltar.setText("Voltar");
+        jButton_voltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_voltarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGap(57, 57, 57)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                        .addGap(35, 35, 35)
+                        .addComponent(jButton_limpar, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addComponent(jButton_emitir, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(219, 219, 219)
-                        .addComponent(jLabel1))
+                        .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jTextField_nome, javax.swing.GroupLayout.PREFERRED_SIZE, 343, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createSequentialGroup()
-                        .addGap(57, 57, 57)
-                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                .addGap(35, 35, 35)
-                                .addComponent(jButton_limpar, javax.swing.GroupLayout.PREFERRED_SIZE, 128, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                .addComponent(jButton_emitir, javax.swing.GroupLayout.PREFERRED_SIZE, 118, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jLabel4)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jComboBox_servico, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 37, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                .addGap(18, 18, 18)
-                                .addComponent(jTextField_nome, javax.swing.GroupLayout.PREFERRED_SIZE, 343, javax.swing.GroupLayout.PREFERRED_SIZE))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jLabel4)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jComboBox_servico, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                    .addGroup(layout.createSequentialGroup()
-                                        .addComponent(jCheckBox_idoso)
-                                        .addGap(39, 39, 39)
-                                        .addComponent(jCheckBox_gestante)
-                                        .addGap(0, 0, Short.MAX_VALUE)))))))
+                                .addComponent(jCheckBox_idoso)
+                                .addGap(39, 39, 39)
+                                .addComponent(jCheckBox_gestante)
+                                .addGap(0, 0, Short.MAX_VALUE)))))
                 .addContainerGap(110, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -202,12 +234,20 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                         .addGap(40, 40, 40)
                         .addComponent(jCheckBox_lactante)
                         .addGap(97, 97, 97))))
+            .addGroup(layout.createSequentialGroup()
+                .addGap(219, 219, 219)
+                .addComponent(jLabel1)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jButton_voltar)
+                .addGap(19, 19, 19))
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addGap(15, 15, 15)
-                .addComponent(jLabel1)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel1)
+                    .addComponent(jButton_voltar))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jLabel2)
                 .addGap(30, 30, 30)
@@ -269,9 +309,13 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                     posicao = i + 1;
                 }
             }
-            // TODO: espera estimada, quando o backend tiver um método para isso.
+            //Espera estimada, calcula quantas senhas estao a frente X a duracao media real
+            int espera = Math.max(0, posicao - 1) * minutosPorAtendimento();
             JOptionPane.showMessageDialog(this,
-                    "Senha " + senha.getNumero() + " emitida.\nPosição na fila: " + posicao);
+                    "Senha " + senha.getNumero() + " emitida."
+                    + "\nPosição na fila: " + posicao
+                    + "\nEspera estimada: ~" + espera + " min (apenas uma estimativa)",
+                    "Senha emitida", JOptionPane.INFORMATION_MESSAGE);
             limpar();
         } catch (IOException | RuntimeException e) {
             JOptionPane.showMessageDialog(this, e.getMessage());
@@ -282,10 +326,16 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         // TODO add your handling code here:
     }//GEN-LAST:event_jComboBox_servicoActionPerformed
 
+    private void jButton_voltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_voltarActionPerformed
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_jButton_voltarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.ButtonGroup buttonGroup1;
     private javax.swing.JButton jButton_emitir;
     private javax.swing.JButton jButton_limpar;
+    private javax.swing.JButton jButton_voltar;
     private javax.swing.JCheckBox jCheckBox_gestante;
     private javax.swing.JCheckBox jCheckBox_idoso;
     private javax.swing.JCheckBox jCheckBox_lactante;

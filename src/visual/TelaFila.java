@@ -32,6 +32,7 @@ public class TelaFila extends javax.swing.JFrame {
     private final SenhaController senhaController;
     private final AtendenteController atendenteController;
     private final AtendimentoController atendimentoController;
+    private final TelaPrincipal telaPrincipal;
 
     // O combo e a tabela "Em atendimento" mostram textos; estas listas guardam
     // os objetos na mesma ordem, para saber qual foi escolhido (pelo índice).
@@ -44,10 +45,11 @@ public class TelaFila extends javax.swing.JFrame {
             new javax.swing.Timer(30000, e -> carregarAguardando());
 
     public TelaFila(SenhaController senhaController, AtendenteController atendenteController,
-            AtendimentoController atendimentoController) {
+            AtendimentoController atendimentoController, TelaPrincipal telaPrincipal) {
         this.senhaController = senhaController;
         this.atendenteController = atendenteController;
         this.atendimentoController = atendimentoController;
+        this.telaPrincipal = telaPrincipal;
         initComponents();
         timerEspera.start();
     }
@@ -154,6 +156,7 @@ public class TelaFila extends javax.swing.JFrame {
         scrollEmAtendimento = new javax.swing.JScrollPane();
         tblEmAtendimento = new javax.swing.JTable();
         btnFinalizar = new javax.swing.JButton();
+        btnVoltar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Fila");
@@ -255,6 +258,13 @@ public class TelaFila extends javax.swing.JFrame {
             }
         });
 
+        btnVoltar.setText("Voltar");
+        btnVoltar.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                btnVoltarActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -282,8 +292,9 @@ public class TelaFila extends javax.swing.JFrame {
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnCancelarSenha))
                     .addComponent(lblEmAtendimento)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
+                    .addGroup(layout.createSequentialGroup()
+                        .addComponent(btnVoltar)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(btnFinalizar)))
                 .addGap(20, 20, 20))
         );
@@ -311,7 +322,9 @@ public class TelaFila extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollEmAtendimento, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnFinalizar)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(btnVoltar)
+                    .addComponent(btnFinalizar))
                 .addGap(20, 20, 20))
         );
 
@@ -407,10 +420,17 @@ public class TelaFila extends javax.swing.JFrame {
         carregarDados();
     }//GEN-LAST:event_btnFinalizarActionPerformed
 
+    private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
+        // Fecha esta tela e volta para a tela principal.
+        telaPrincipal.setVisible(true);
+        dispose();
+    }//GEN-LAST:event_btnVoltarActionPerformed
+
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCancelarSenha;
     private javax.swing.JButton btnChamar;
     private javax.swing.JButton btnFinalizar;
+    private javax.swing.JButton btnVoltar;
     private javax.swing.JComboBox<String> cmbAtendente;
     private javax.swing.ButtonGroup grupoEstrategia;
     private javax.swing.JLabel lblAguardando;
