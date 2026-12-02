@@ -5,13 +5,14 @@ import dto.AtendenteDTO;
 import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.SpinnerNumberModel;
 
 /**
- * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita
- * pelo Rafael para o teste manual.
+ * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita pelo
+ * Rafael para o teste manual.
  *
- * O formulário não tinha eventos; eles são registrados no construtor, para
- * não mexer no .form.
+ * O formulário não tinha eventos; eles são registrados no construtor, para não
+ * mexer no .form.
  */
 public class TelaCadastroAtendentes extends javax.swing.JFrame {
 
@@ -24,6 +25,7 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         this.atendenteController = atendenteController;
         initComponents();
 
+        jSpinner_guiche.setModel(new SpinnerNumberModel(1, 1, 999, 1));
         jButton_novo.addActionListener(e -> novo());
         jButton_salvar.addActionListener(e -> salvar());
         jButton_excluir.addActionListener(e -> excluir());
@@ -48,15 +50,16 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         modelo.setRowCount(0);
         try {
             for (AtendenteDTO atendente : atendenteController.listar()) {
-                // TODO: guichê, quando o backend tiver esse campo.
-                modelo.addRow(new Object[] {atendente.getId(), atendente.getNome(), "—"});
+                modelo.addRow(new Object[]{atendente.getId(), atendente.getNome(), atendente.getGuiche()});
             }
         } catch (IOException e) {
             JOptionPane.showMessageDialog(this, "Erro ao ler os atendentes: " + e.getMessage());
         }
     }
 
-    /** Clicou numa linha: mostra o atendente nos campos para editar. */
+    /**
+     * Clicou numa linha: mostra o atendente nos campos para editar.
+     */
     private void preencherCampos() {
         int linha = jTable_atendentes.getSelectedRow();
         if (linha == -1) {
@@ -64,11 +67,13 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         }
         idSelecionado = (Integer) jTable_atendentes.getValueAt(linha, 0);
         jTextField_nome.setText(String.valueOf(jTable_atendentes.getValueAt(linha, 1)));
+        jSpinner_guiche.setValue((Integer) jTable_atendentes.getValueAt(linha, 2));
     }
 
     private void novo() {
         idSelecionado = -1;
         jTextField_nome.setText("");
+        jSpinner_guiche.setValue(1);
         jTable_atendentes.clearSelection();
         jTextField_nome.requestFocus();
     }
@@ -79,12 +84,13 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
             JOptionPane.showMessageDialog(this, "Informe o nome do atendente.");
             return;
         }
-        // TODO: enviar o guichê (jSpinner_guiche) quando o backend aceitar esse campo.
+        int guiche = (Integer) jSpinner_guiche.getValue();
+        
         try {
             if (idSelecionado == -1) {
-                atendenteController.cadastrar(nome);
+                atendenteController.cadastrar(nome, guiche);
             } else {
-                atendenteController.atualizar(idSelecionado, nome);
+                atendenteController.atualizar(idSelecionado, nome, guiche);
             }
             carregar();
             novo();

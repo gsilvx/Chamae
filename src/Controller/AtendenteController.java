@@ -1,4 +1,5 @@
 package Controller;
+
 import model.Atendente;
 import dto.AtendenteDTO;
 import enums.StatusAtendente;
@@ -9,15 +10,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AtendenteController {
+
     private final IAtendente atendenteDAO;
 
     public AtendenteController(IAtendente atendenteDAO) {
         this.atendenteDAO = atendenteDAO;
     }
 
-    public void cadastrar(String nome) throws IOException {
+    public void cadastrar(String nome, int guiche) throws IOException {
 
-        Atendente atendente = new Atendente(nome);
+        Atendente atendente = new Atendente(nome, guiche);
+
+        validarGuicheLivre(guiche, 0);
 
         atendenteDAO.salvar(atendente);
     }
@@ -44,7 +48,7 @@ public class AtendenteController {
         return paraDTO(atendente);
     }
 
-    public void atualizar(int id, String nome) throws IOException {
+    public void atualizar(int id, String nome, int guiche) throws IOException {
 
         Atendente atendente = atendenteDAO.buscarPorId(id);
 
@@ -53,6 +57,9 @@ public class AtendenteController {
         }
 
         atendente.setNome(nome);
+        atendente.setGuiche(guiche);
+
+        validarGuicheLivre(guiche, id);
 
         atendenteDAO.atualizar(atendente);
     }
@@ -72,11 +79,20 @@ public class AtendenteController {
         atendenteDAO.excluir(id);
     }
 
+    private void validarGuicheLivre(int guiche, int idIgnorado) throws IOException {
+        for (Atendente outro : atendenteDAO.listar()) {
+            if (outro.getGuiche() == guiche && outro.getId() != idIgnorado) {
+                throw new IllegalArgumentException("O guichê " + guiche + " ja esta em uso!");
+            }
+        }
+    }
+
     private AtendenteDTO paraDTO(Atendente atendente) {
 
         return new AtendenteDTO(
                 atendente.getId(),
                 atendente.getNome(),
+                atendente.getGuiche(),
                 atendente.getStatusAtendente()
         );
     }

@@ -7,8 +7,9 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AtendenteDAO implements  IAtendente{
-    private final String caminho = "data/atendentes.csv";
+public class AtendenteDAO implements IAtendente {
+
+    private final String caminho = "src/data/atendentes.csv";
 
     @Override
     public void salvar(Atendente atendente) throws IOException {
@@ -50,12 +51,13 @@ public class AtendenteDAO implements  IAtendente{
 
                 int id = Integer.parseInt(dados[0]);
                 String nome = dados[1];
+                int guiche = Integer.parseInt(dados[2]);
 
-                StatusAtendente status =
-                        StatusAtendente.valueOf(dados[2]);
+                StatusAtendente status
+                        = StatusAtendente.valueOf(dados[2]);
 
-                Atendente atendente =
-                        new Atendente(nome, id, status);
+                Atendente atendente
+                        = new Atendente(nome, id, guiche, status);
 
                 lista.add(atendente);
             }
@@ -88,8 +90,8 @@ public class AtendenteDAO implements  IAtendente{
 
         List<Atendente> lista = listar();
 
-        boolean removido =
-                lista.removeIf(atendente -> atendente.getId() == id);
+        boolean removido
+                = lista.removeIf(atendente -> atendente.getId() == id);
 
         if (!removido) {
             throw new IllegalArgumentException("Atendente não encontrado!");
@@ -133,7 +135,7 @@ public class AtendenteDAO implements  IAtendente{
         try (BufferedWriter bw = new BufferedWriter(
                 new FileWriter(caminho))) {
 
-            bw.write("id;nome;status");
+            bw.write("id;nome;guiche;status");
             bw.newLine();
 
             for (Atendente atendente : lista) {
@@ -146,9 +148,10 @@ public class AtendenteDAO implements  IAtendente{
                 }
 
                 bw.write(
-                        atendente.getId() + ";" +
-                                nome + ";" +
-                                atendente.getStatusAtendente()
+                        atendente.getId() + ";"
+                        + nome + ";"
+                        + atendente.getGuiche() + ";"
+                        + atendente.getStatusAtendente()
                 );
 
                 bw.newLine();

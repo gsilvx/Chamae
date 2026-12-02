@@ -6,8 +6,8 @@ import service.SistemaFila;
  * Tela "Simulação" — dono: Vinhal.
  *
  * Esqueleto criado na feature/frontend-principal. O conteúdo vem na
- * feature/frontend-simulacao. O construtor já é o combinado: não mude os parâmetros,
- * porque a TelaPrincipal cria esta tela assim.
+ * feature/frontend-simulacao. O construtor já é o combinado: não mude os
+ * parâmetros, porque a TelaPrincipal cria esta tela assim.
  */
 public class TelaSimulacao extends javax.swing.JFrame {
 
@@ -77,6 +77,11 @@ public class TelaSimulacao extends javax.swing.JFrame {
         jLabel6.setText("% de prioritários:");
 
         jButton_simular.setText("Simular");
+        jButton_simular.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton_simularActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
@@ -148,6 +153,16 @@ public class TelaSimulacao extends javax.swing.JFrame {
         pack();
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
+
+    private void jButton_simularActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton_simularActionPerformed
+        
+
+        
+
+
+    }//GEN-LAST:event_jButton_simularActionPerformed
+
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton jButton_simular;

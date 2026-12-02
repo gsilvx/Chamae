@@ -182,7 +182,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private void btnEmitirSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmitirSenhaActionPerformed
         // isDisplayable() fica false depois que a janela é fechada (dispose).
         if (telaEmitirSenha == null || !telaEmitirSenha.isDisplayable()) {
-            telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController);
+            telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController, indicadoresController);
         }
         mostrar(telaEmitirSenha);
     }//GEN-LAST:event_btnEmitirSenhaActionPerformed
