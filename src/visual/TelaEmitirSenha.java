@@ -85,12 +85,12 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                 || jCheckBox_pcd.isSelected() || jCheckBox_lactante.isSelected();
     }
 
-    private int minutosPorAtendimento() {
+    private double minutosPorAtendimento() {
         if (indicadoresController != null) {
             try {
                 double media = indicadoresController.gerarIndicadores().getDuracaoMedia();
                 if (media > 0) {
-                    return (int) Math.ceil(media);
+                    return media;
                 }
             } catch (IOException | RuntimeException e) {
                 // sem a média real, cai no padrão logo abaixo
@@ -313,7 +313,8 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                 }
             }
             //Espera estimada, calcula quantas senhas estao a frente X a duracao media real
-            int espera = Math.max(0, posicao - 1) * minutosPorAtendimento();
+            // Arredonda só no final (para cima), para não somar 1 min a mais por pessoa.
+            int espera = (int) Math.ceil(Math.max(0, posicao - 1) * minutosPorAtendimento());
             JOptionPane.showMessageDialog(this,
                     "Senha " + senha.getNumero() + " emitida."
                     + "\nPosição na fila: " + posicao

@@ -41,14 +41,16 @@ public class Indicadores {
 
        for(Atendimento atendimento : atendimentos){
            if(atendimento.getFim() != null) {
-               total += atendimento.calcularDuracao();
+               // Em segundos, para atendimentos curtos nao virarem 0 minuto.
+               total += Duration.between(atendimento.getInicio(), atendimento.getFim()).toSeconds();
                quantidade++;
            }
        }
        if (quantidade == 0){
            return 0;
        }
-       return (double) total / quantidade;
+       // A soma esta em segundos; divide por 60 para devolver em minutos.
+       return (double) total / quantidade / 60.0;
     }
 
     public int contarAtendimentos(List<Atendimento> atendimentos) {
