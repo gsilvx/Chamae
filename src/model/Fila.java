@@ -1,11 +1,10 @@
 package model;
 
 import enums.ModoFila;
+import enums.Prioridade;
 import enums.StatusSenha;
 
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Comparator;
 import java.util.List;
 
 public class Fila {
@@ -28,8 +27,6 @@ public class Fila {
         senhas.remove(senha);
     }
 
-    // Retorna a próxima senha AGUARDANDO conforme o modo e marca como EM_ATENDIMENTO.
-    // A senha continua na lista para manter o histórico (usado pelos indicadores).
     public Senha chamarProxima(){
         if(modo == ModoFila.FIFO){
             ordenarFIFO();
@@ -45,18 +42,42 @@ public class Fila {
         return null;
     }
 
+    // selection sort
     public void ordenarFIFO(){
-        senhas.sort(Comparator.comparing(Senha::getHorarioChegada));
+        for(int i = 0; i < senhas.size() - 1; i++){
+            int menor = i;
+            for(int j = i + 1; j < senhas.size(); j++){
+                if(senhas.get(j).getHorarioChegada().isBefore(senhas.get(menor).getHorarioChegada())){
+                    menor = j;
+                }
+            }
+            Senha aux = senhas.get(i);
+            senhas.set(i, senhas.get(menor));
+            senhas.set(menor, aux);
+        }
     }
 
-    // PRIORITARIO primeiro; empate decidido pela ordem de chegada.
     public void ordenarPorPrioridade(){
-        senhas.sort(Comparator.comparing(Senha::getPrioridade, Comparator.reverseOrder())
-                .thenComparing(Senha::getHorarioChegada));
+        ordenarFIFO();
+
+        List<Senha> prioritarias = new ArrayList<>();
+        List<Senha> normais = new ArrayList<>();
+        for(Senha senha : senhas){
+            if(senha.getPrioridade() == Prioridade.PRIORITARIO){
+                prioritarias.add(senha);
+            } else {
+                normais.add(senha);
+            }
+        }
+
+        senhas.clear();
+        senhas.addAll(prioritarias);
+        senhas.addAll(normais);
     }
 
+    // devolve uma cópia
     public List<Senha> getSenhas(){
-        return Collections.unmodifiableList(senhas);
+        return new ArrayList<>(senhas);
     }
 
     public ModoFila getModo(){

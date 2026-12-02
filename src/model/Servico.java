@@ -5,12 +5,10 @@ public class Servico {
     private String nome;
     private String descricao;
 
-    // Novo serviço: o id é gerado pelo ServicoDAO ao salvar.
     public Servico(String nome, String descricao){
         editarServico(nome, descricao);
     }
 
-    // Usado pelo DAO ao carregar do CSV.
     public Servico(int id, String nome, String descricao){
         setId(id);
         editarServico(nome, descricao);

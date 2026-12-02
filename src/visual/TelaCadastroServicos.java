@@ -6,19 +6,12 @@ import java.io.IOException;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Tela "Serviços" — dono: Vinhal (visual). Ligação com o backend feita
- * pelo Rafael para o teste manual.
- *
- * O formulário não tinha eventos; eles são registrados no construtor, para
- * não mexer no .form.
- */
 public class TelaCadastroServicos extends javax.swing.JFrame {
 
     private final ServicoController servicoController;
     private final TelaPrincipal telaPrincipal;
 
-    // id do serviço escolhido na tabela; -1 = cadastrando um novo.
+    // -1 = novo
     private int idSelecionado = -1;
 
     public TelaCadastroServicos(ServicoController servicoController, TelaPrincipal telaPrincipal) {
@@ -37,7 +30,7 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowActivated(java.awt.event.WindowEvent evt) {
-                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                // não recarrega quando volta de uma mensagem
                 if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
                     carregar();
                 }
@@ -57,7 +50,6 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         }
     }
 
-    /** Clicou numa linha: mostra o serviço nos campos para editar. */
     private void preencherCampos() {
         int linha = jTable_servicos.getSelectedRow();
         if (linha == -1) {
@@ -74,7 +66,6 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         jTextField_nome.setText("");
         jTextArea_descricao.setText("");
         jTable_servicos.clearSelection();
-        jTextField_nome.requestFocus();
     }
 
     private void salvar() {

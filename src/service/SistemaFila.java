@@ -16,7 +16,6 @@ public class SistemaFila {
     private final ISenha senhaDAO;
     private int contadorSenha;
 
-    // Recarrega do CSV as senhas que ainda estavam aguardando e continua a numeração.
     public SistemaFila(ISenha senhaDAO) throws IOException {
         this.fila = new Fila();
         this.senhaDAO = senhaDAO;
@@ -44,7 +43,6 @@ public class SistemaFila {
             try {
                 senhaDAO.atualizar(senha);
             } catch (IOException | RuntimeException e) {
-                // Nao gravou no arquivo: desfaz na memoria, a senha continua aguardando.
                 senha.alterarStatus(StatusSenha.AGUARDANDO);
                 throw e;
             }
@@ -52,7 +50,6 @@ public class SistemaFila {
         return senha;
     }
 
-    // Volta uma senha chamada para AGUARDANDO (quando o atendimento dela nao pode ser registrado).
     public void devolverSenha(Senha senha) throws IOException {
         senha.alterarStatus(StatusSenha.AGUARDANDO);
         senhaDAO.atualizar(senha);
@@ -73,7 +70,7 @@ public class SistemaFila {
         return fila;
     }
 
-    // Ex.: P001 para prioritário, N002 para normal. Contador único para as duas.
+    // ex.: P001, N002
     private String gerarNumeroSenha(Prioridade prioridade) {
         contadorSenha++;
         String prefixo = (prioridade == Prioridade.PRIORITARIO) ? "P" : "N";

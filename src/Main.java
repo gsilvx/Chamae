@@ -19,11 +19,10 @@ import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import visual.TelaPrincipal;
 
-/** Ponto de entrada do Chamaê: cria os controllers e abre a tela principal. */
 public class Main {
 
     public static void main(String[] args) {
-        // Mesmo visual (Nimbus) que o NetBeans usa nos JFrame Form.
+        // visual Nimbus
         try {
             for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
                 if ("Nimbus".equals(info.getName())) {
@@ -32,21 +31,17 @@ public class Main {
                 }
             }
         } catch (Exception e) {
-            // Se o Nimbus não existir, fica o visual padrão do Java.
         }
 
         SwingUtilities.invokeLater(() -> {
-            // Os controllers são criados UMA vez só. Todas as telas recebem estas
-            // mesmas instâncias, para enxergarem a mesma fila.
+            // cria tudo uma vez só
             try {
-                // DAOs: leem e gravam os arquivos CSV em src/data.
                 ICliente clienteDAO = new ClienteDAO();
                 IServico servicoDAO = new ServicoDAO();
                 ISenha senhaDAO = new SenhaDAO(clienteDAO, servicoDAO);
                 IAtendente atendenteDAO = new AtendenteDAO();
                 IAtendimento atendimentoDAO = new AtendimentoDAO(senhaDAO);
 
-                // A fila em memória e os controllers que as telas usam.
                 SistemaFila sistemaFila = new SistemaFila(senhaDAO);
                 SenhaController senhaController = new SenhaController(sistemaFila, clienteDAO, servicoDAO);
                 AtendenteController atendenteController = new AtendenteController(atendenteDAO, atendimentoDAO);

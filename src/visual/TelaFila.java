@@ -18,13 +18,6 @@ import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Tela "Fila" — dono: Rafael.
- *
- * Mostra as senhas aguardando (na ordem FIFO ou Prioridade), chama a próxima
- * senha para um atendente livre e finaliza os atendimentos. Os dados vêm dos
- * controllers do backend; a tela só mostra e repassa os cliques.
- */
 public class TelaFila extends javax.swing.JFrame {
 
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -34,15 +27,16 @@ public class TelaFila extends javax.swing.JFrame {
     private final AtendimentoController atendimentoController;
     private final TelaPrincipal telaPrincipal;
 
-    // O combo e a tabela "Em atendimento" mostram textos; estas listas guardam
-    // os objetos na mesma ordem, para saber qual foi escolhido (pelo índice).
+    // mesma ordem do combo e da tabela
     private final List<AtendenteDTO> atendentesLivres = new ArrayList<>();
     private final List<AtendimentoDTO> emAtendimento = new ArrayList<>();
 
-    // A cada 30 s a tabela de aguardando é recarregada, para a coluna Espera
-    // não ficar parada. javax.swing.Timer roda na thread da tela.
-    private final javax.swing.Timer timerEspera =
-            new javax.swing.Timer(30000, e -> carregarAguardando());
+    // 30 segundos
+    private final javax.swing.Timer timerEspera = new javax.swing.Timer(30000, new java.awt.event.ActionListener() {
+        public void actionPerformed(java.awt.event.ActionEvent evt) {
+            carregarAguardando();
+        }
+    });
 
     public TelaFila(SenhaController senhaController, AtendenteController atendenteController,
             AtendimentoController atendimentoController, TelaPrincipal telaPrincipal) {
@@ -54,9 +48,6 @@ public class TelaFila extends javax.swing.JFrame {
         timerEspera.start();
     }
 
-    // ===================== CARREGAR OS DADOS =====================
-
-    /** Recarrega as duas tabelas e o combo. */
     private void carregarDados() {
         carregarAguardando();
         try {
@@ -68,7 +59,6 @@ public class TelaFila extends javax.swing.JFrame {
     }
 
     private void carregarAguardando() {
-        // Avisa o backend a estratégia escolhida; ele devolve a lista já na ordem de chamada.
         senhaController.alterarModo(rbPrioridade.isSelected() ? ModoFila.PRIORIDADE : ModoFila.FIFO);
 
         DefaultTableModel modelo = (DefaultTableModel) tblAguardando.getModel();
@@ -122,12 +112,11 @@ public class TelaFila extends javax.swing.JFrame {
         }
     }
 
-    /** Devolve o atendente, ou null se ele não for encontrado. */
     private AtendenteDTO buscarAtendente(int id) throws IOException {
         try {
             return atendenteController.buscarPorId(id);
         } catch (IllegalArgumentException e) {
-            return null; // o backend avisa com exceção quando não encontra o atendente
+            return null;
         }
     }
 
@@ -332,25 +321,20 @@ public class TelaFila extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    // ===================== EVENTOS =====================
-
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        // Voltando de um aviso (JOptionPane) desta própria tela, não recarrega:
-        // se o aviso fosse um erro, ele apareceria de novo sem parar.
+        // não recarrega quando volta de uma mensagem (JOptionPane)
         if (evt.getOppositeWindow() instanceof java.awt.Dialog) {
             return;
         }
-        // Sempre que a janela volta a ficar ativa, relê tudo: algo pode ter
-        // mudado em outra tela (ex.: uma senha emitida).
         carregarDados();
     }//GEN-LAST:event_formWindowActivated
 
     private void formWindowClosed(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowClosed
-        timerEspera.stop(); // a janela fechou: o Timer não precisa mais rodar
+        timerEspera.stop();
     }//GEN-LAST:event_formWindowClosed
 
     private void rbFifoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbFifoActionPerformed
-        carregarAguardando(); // trocar a estratégia muda a ordem da tabela
+        carregarAguardando();
     }//GEN-LAST:event_rbFifoActionPerformed
 
     private void rbPrioridadeActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_rbPrioridadeActionPerformed
@@ -366,8 +350,6 @@ public class TelaFila extends javax.swing.JFrame {
         AtendenteDTO atendente = atendentesLivres.get(indice);
 
         try {
-            // O backend confere o atendente, tira a próxima senha da fila (na
-            // estratégia escolhida) e registra o atendimento, tudo de uma vez.
             AtendimentoDTO atendimento = atendimentoController.chamarProximo(atendente.getId());
             if (atendimento == null) {
                 JOptionPane.showMessageDialog(this, "Não há senhas aguardando.");
@@ -381,7 +363,6 @@ public class TelaFila extends javax.swing.JFrame {
     }//GEN-LAST:event_btnChamarActionPerformed
 
     private void btnCancelarSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarSenhaActionPerformed
-        // Cancela uma senha que ainda está AGUARDANDO (ex.: o cliente desistiu).
         int linha = tblAguardando.getSelectedRow();
         if (linha == -1) {
             JOptionPane.showMessageDialog(this, "Selecione uma senha na tabela \"Senhas aguardando\".");
@@ -421,7 +402,6 @@ public class TelaFila extends javax.swing.JFrame {
     }//GEN-LAST:event_btnFinalizarActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
-        // Fecha esta tela e volta para a tela principal.
         telaPrincipal.setVisible(true);
         dispose();
     }//GEN-LAST:event_btnVoltarActionPerformed

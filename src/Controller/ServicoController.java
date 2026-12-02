@@ -53,7 +53,6 @@ public class ServicoController {
 
         buscarServico(id);
 
-        // Senhas apontam para o servico pelo id; excluir quebraria a leitura do senhas.csv.
         for (Senha senha : senhaDAO.listar()) {
             if (senha.getServico().getId() == id) {
                 throw new IllegalStateException("Servico possui senhas emitidas!");

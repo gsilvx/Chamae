@@ -19,7 +19,6 @@ public class Indicadores {
         for(Atendimento atendimento : atendimentos){
             if(atendimento.getInicio() != null){
                 long espera = Duration.between(
-                        //Ajustar esse get na implementacao
                         atendimento.getSenha().getHorarioChegada(),
                         atendimento.getInicio()
                 ).toSeconds();
@@ -31,7 +30,7 @@ public class Indicadores {
         if(quantidade == 0 ) {
             return 0;
         }
-        // A soma esta em segundos; divide por 60 para devolver em minutos.
+        // em minutos
         return (double) tempoTotal / quantidade / 60.0;
     }
 
@@ -41,7 +40,6 @@ public class Indicadores {
 
        for(Atendimento atendimento : atendimentos){
            if(atendimento.getFim() != null) {
-               // Em segundos, para atendimentos curtos nao virarem 0 minuto.
                total += Duration.between(atendimento.getInicio(), atendimento.getFim()).toSeconds();
                quantidade++;
            }
@@ -49,7 +47,7 @@ public class Indicadores {
        if (quantidade == 0){
            return 0;
        }
-       // A soma esta em segundos; divide por 60 para devolver em minutos.
+       // em minutos
        return (double) total / quantidade / 60.0;
     }
 
@@ -67,8 +65,7 @@ public class Indicadores {
         return quantidade;
     }
 
-    // Taxa = concluidas / (concluidas + canceladas), de 0 a 100.
-    // Senhas aguardando ou em atendimento ainda nao terminaram: ficam fora da conta.
+    // concluidas / (concluidas + canceladas)
     public double calcularTaxaConclusao(List<Senha> senhas){
 
         int concluidas = 0;
@@ -101,8 +98,11 @@ public class Indicadores {
                 String servico = atendimento.getSenha()
                         .getServico().getNome();
 
-                quantidade.put(servico,
-                        quantidade.getOrDefault(servico, 0) + 1);
+                if (quantidade.containsKey(servico)) {
+                    quantidade.put(servico, quantidade.get(servico) + 1);
+                } else {
+                    quantidade.put(servico, 1);
+                }
             }
         }
 

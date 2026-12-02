@@ -47,7 +47,6 @@ public class SenhaController {
         sistemaFila.cancelarSenha(numero);
     }
 
-    // Senhas aguardando, ja na ordem de chamada do modo atual.
     public List<SenhaDTO> listarAguardando() {
 
         if (sistemaFila.getFila().getModo() == ModoFila.FIFO) {

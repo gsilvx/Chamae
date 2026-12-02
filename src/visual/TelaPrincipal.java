@@ -6,13 +6,6 @@ import Controller.IndicadoresController;
 import Controller.SenhaController;
 import Controller.ServicoController;
 
-/**
- * Tela principal do Chamaê (Rafael): um botão para cada tela do sistema.
- *
- * Recebe os controllers do Main e repassa as MESMAS instâncias para cada
- * tela que abre. Cada botão abre uma janela só: se ela já estiver aberta,
- * só é trazida para a frente.
- */
 public class TelaPrincipal extends javax.swing.JFrame {
 
     private final SenhaController senhaController;
@@ -21,7 +14,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private final IndicadoresController indicadoresController;
     private final ServicoController servicoController;
 
-    // Guardamos cada janela para não abrir duas iguais.
+    // para não abrir a mesma tela duas vezes
     private TelaEmitirSenha telaEmitirSenha;
     private TelaFila telaFila;
     private TelaCadastroAtendentes telaCadastroAtendentes;
@@ -40,7 +33,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
         initComponents();
     }
 
-    /** Mostra a janela e traz para a frente (caso já estivesse aberta atrás de outra). */
     private void mostrar(javax.swing.JFrame tela) {
         tela.setVisible(true);
         tela.toFront();
@@ -165,7 +157,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEmitirSenhaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEmitirSenhaActionPerformed
-        // isDisplayable() fica false depois que a janela é fechada (dispose).
         if (telaEmitirSenha == null || !telaEmitirSenha.isDisplayable()) {
             telaEmitirSenha = new TelaEmitirSenha(senhaController, servicoController, indicadoresController, this);
         }

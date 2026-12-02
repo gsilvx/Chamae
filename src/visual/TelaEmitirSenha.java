@@ -11,16 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 import javax.swing.JOptionPane;
 
-/**
- * Tela "Emitir senha" — dono: Vinhal (visual). Ligação com o backend feita pelo
- * Rafael para o teste manual.
- *
- * Os eventos que o formulário ainda não tinha (as outras 3 checkboxes e o
- * windowActivated) são registrados no construtor, para não mexer no .form.
- */
 public class TelaEmitirSenha extends javax.swing.JFrame {
 
-    // Isso é so uma estimariva, pois não 
+    // usado quando ainda não tem média
     private static final int MINUTOS_PADRAO = 5;
     
     private final TelaPrincipal telaPrincipal;
@@ -29,7 +22,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
     private final ServicoController servicoController;
     private final IndicadoresController indicadoresController;
 
-    // O combo mostra os nomes; esta lista guarda os serviços na mesma ordem.
     private final List<ServicoDTO> servicos = new ArrayList<>();
 
     public TelaEmitirSenha(SenhaController senhaController, ServicoController servicoController, IndicadoresController indicadoresController, TelaPrincipal telaPrincipal) {
@@ -46,7 +38,7 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowActivated(java.awt.event.WindowEvent evt) {
-                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                // não recarrega quando volta de uma mensagem
                 if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
                     carregarServicos();
                 }
@@ -56,10 +48,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         atualizarTipo();
     }
 
-    /**
-     * Recarrega o combo de serviços (algum pode ter sido cadastrado em outra
-     * tela).
-     */
     private void carregarServicos() {
         Object escolhido = jComboBox_servico.getSelectedItem();
         servicos.clear();
@@ -77,9 +65,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         }
     }
 
-    /**
-     * Prioritário se marcar qualquer uma das 4 opções.
-     */
     private boolean ehPrioritario() {
         return jCheckBox_idoso.isSelected() || jCheckBox_gestante.isSelected()
                 || jCheckBox_pcd.isSelected() || jCheckBox_lactante.isSelected();
@@ -93,7 +78,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                     return media;
                 }
             } catch (IOException | RuntimeException e) {
-                // sem a média real, cai no padrão logo abaixo
             }
         }
         return MINUTOS_PADRAO;
@@ -110,7 +94,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         jCheckBox_pcd.setSelected(false);
         jCheckBox_lactante.setSelected(false);
         atualizarTipo();
-        jTextField_nome.requestFocus();
     }
 
     /**
@@ -304,7 +287,6 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
         try {
             SenhaDTO senha = senhaController.emitirSenha(nome, servicos.get(indice).getId(), prioridade);
 
-            // Posição = lugar da senha na lista de aguardando, na estratégia atual da fila.
             int posicao = 0;
             List<SenhaDTO> fila = senhaController.listarAguardando();
             for (int i = 0; i < fila.size(); i++) {
@@ -312,8 +294,7 @@ public class TelaEmitirSenha extends javax.swing.JFrame {
                     posicao = i + 1;
                 }
             }
-            //Espera estimada, calcula quantas senhas estao a frente X a duracao media real
-            // Arredonda só no final (para cima), para não somar 1 min a mais por pessoa.
+            // pessoas na frente x duração média
             int espera = (int) Math.ceil(Math.max(0, posicao - 1) * minutosPorAtendimento());
             JOptionPane.showMessageDialog(this,
                     "Senha " + senha.getNumero() + " emitida."

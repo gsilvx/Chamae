@@ -13,12 +13,10 @@ public class Senha {
     private Cliente cliente;
     private Servico servico;
 
-    // Nova senha: chegada agora, status AGUARDANDO.
     public Senha(String numero, Prioridade prioridade, Cliente cliente, Servico servico){
         this(numero, LocalDateTime.now(), prioridade, StatusSenha.AGUARDANDO, cliente, servico);
     }
 
-    // Usado pelo SenhaDAO ao carregar do CSV.
     public Senha(String numero, LocalDateTime horarioChegada, Prioridade prioridade,
                  StatusSenha status, Cliente cliente, Servico servico){
         if(numero == null || numero.isBlank()){

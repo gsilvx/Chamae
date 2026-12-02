@@ -85,7 +85,14 @@ public class ServicoDAO implements IServico {
 
         List<Servico> lista = listar();
 
-        boolean removido = lista.removeIf(servico -> servico.getId() == id);
+        boolean removido = false;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == id) {
+                lista.remove(i);
+                removido = true;
+                break;
+            }
+        }
 
         if (!removido) {
             throw new IllegalArgumentException("Servico não encontrado!");

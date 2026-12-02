@@ -7,7 +7,8 @@ import java.io.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AtendenteDAO implements  IAtendente{
+public class AtendenteDAO implements IAtendente {
+
     private final String caminho = "src/data/atendentes.csv";
 
     @Override
@@ -52,11 +53,11 @@ public class AtendenteDAO implements  IAtendente{
                 String nome = dados[1];
                 int guiche = Integer.parseInt(dados[2]);
 
-                StatusAtendente status =
-                        StatusAtendente.valueOf(dados[3]);
+                StatusAtendente status
+                        = StatusAtendente.valueOf(dados[3]);
 
-                Atendente atendente =
-                        new Atendente(nome, id, guiche, status);
+                Atendente atendente
+                        = new Atendente(nome, id, guiche, status);
 
                 lista.add(atendente);
             }
@@ -89,8 +90,14 @@ public class AtendenteDAO implements  IAtendente{
 
         List<Atendente> lista = listar();
 
-        boolean removido =
-                lista.removeIf(atendente -> atendente.getId() == id);
+        boolean removido = false;
+        for (int i = 0; i < lista.size(); i++) {
+            if (lista.get(i).getId() == id) {
+                lista.remove(i);
+                removido = true;
+                break;
+            }
+        }
 
         if (!removido) {
             throw new IllegalArgumentException("Atendente não encontrado!");
@@ -147,10 +154,10 @@ public class AtendenteDAO implements  IAtendente{
                 }
 
                 bw.write(
-                        atendente.getId() + ";" +
-                                nome + ";" +
-                                atendente.getGuiche() + ";" +
-                                atendente.getStatusAtendente()
+                        atendente.getId() + ";"
+                        + nome + ";"
+                        + atendente.getGuiche() + ";"
+                        + atendente.getStatusAtendente()
                 );
 
                 bw.newLine();

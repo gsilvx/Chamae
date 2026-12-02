@@ -66,8 +66,7 @@ public class AtendenteController {
         atendenteDAO.atualizar(atendente);
     }
 
-    // Cada atendente tem um guiche unico. idIgnorado = o proprio atendente
-    // (ao editar, ele pode manter o mesmo guiche); 0 ao cadastrar um novo.
+    // guiche nao pode repetir
     private void validarGuicheLivre(int guiche, int idIgnorado) throws IOException {
 
         for (Atendente outro : atendenteDAO.listar()) {
@@ -89,7 +88,6 @@ public class AtendenteController {
             throw new IllegalStateException("Atendente ocupado!");
         }
 
-        // Atendimentos apontam para o atendente pelo id; excluir quebraria o historico.
         for (Atendimento atendimento : atendimentoDAO.listar()) {
             if (atendimento.getIdAtendente() == id) {
                 throw new IllegalStateException("Atendente possui atendimentos registrados!");

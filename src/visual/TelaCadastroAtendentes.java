@@ -7,19 +7,12 @@ import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.SpinnerNumberModel;
 
-/**
- * Tela "Atendentes" — dono: Vinhal (visual). Ligação com o backend feita pelo
- * Rafael para o teste manual.
- *
- * O formulário não tinha eventos; eles são registrados no construtor, para não
- * mexer no .form.s
- */
 public class TelaCadastroAtendentes extends javax.swing.JFrame {
 
     private final AtendenteController atendenteController;
     private final TelaPrincipal telaPrincipal;
     
-    // id do atendente escolhido na tabela; -1 = cadastrando um novo.
+    // -1 = novo
     private int idSelecionado = -1;
 
     public TelaCadastroAtendentes(AtendenteController atendenteController, TelaPrincipal telaPrincipal) {
@@ -39,7 +32,7 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowActivated(java.awt.event.WindowEvent evt) {
-                // Voltando de um aviso desta tela, não recarrega (evita repetir erro).
+                // não recarrega quando volta de uma mensagem
                 if (!(evt.getOppositeWindow() instanceof java.awt.Dialog)) {
                     carregar();
                 }
@@ -59,9 +52,6 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         }
     }
 
-    /**
-     * Clicou numa linha: mostra o atendente nos campos para editar.
-     */
     private void preencherCampos() {
         int linha = jTable_atendentes.getSelectedRow();
         if (linha == -1) {
@@ -77,7 +67,6 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         jTextField_nome.setText("");
         jSpinner_guiche.setValue(1);
         jTable_atendentes.clearSelection();
-        jTextField_nome.requestFocus();
     }
 
     private void salvar() {

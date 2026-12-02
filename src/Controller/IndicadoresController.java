@@ -27,7 +27,6 @@ public class IndicadoresController {
 
             List<Atendimento> atendimentos = dao.listar();
 
-            // A taxa usa as senhas: as canceladas nao chegam a virar atendimento.
             List<Senha> senhas = senhaDAO.listar();
 
             return new IndicadoresDTO(

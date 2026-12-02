@@ -10,16 +10,6 @@ import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
-/**
- * Tela "Indicadores" — dono: Rafael.
- *
- * Mostra o resumo dos atendimentos (concluídos, espera média, duração média
- * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
- * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
- *
- * Os dados vêm do IndicadoresController: gerarIndicadores (resumo),
- * contarAtendimentosPorServico e calcularTempoMedioEsperaPorPrioridade.
- */
 public class TelaIndicadores extends javax.swing.JFrame {
 
     private static final DateTimeFormatter FORMATO_HORA = DateTimeFormatter.ofPattern("HH:mm");
@@ -33,11 +23,7 @@ public class TelaIndicadores extends javax.swing.JFrame {
         initComponents();
     }
 
-    // ===================== CARREGAR OS DADOS =====================
-
-    /** Relê todos os indicadores e anota a hora da atualização. */
     private void carregarIndicadores() {
-        // Limpa as duas tabelas antes de preencher de novo.
         ((DefaultTableModel) tblPorServico.getModel()).setRowCount(0);
         ((DefaultTableModel) tblPorTipo.getModel()).setRowCount(0);
 
@@ -57,14 +43,12 @@ public class TelaIndicadores extends javax.swing.JFrame {
     }
 
     private void carregarResumo(IndicadoresDTO dados) {
-        // getQuantidadeAtendimentos() conta só os atendimentos finalizados.
         lblConcluidos.setText(String.valueOf(dados.getQuantidadeAtendimentos()));
         lblEspera.setText(String.format("%.1f min", dados.getTempoMedioEspera()));
         lblDuracao.setText(String.format("%.1f min", dados.getDuracaoMedia()));
-        lblTaxa.setText(String.format("%.0f%%", dados.getTaxaConclusao())); // já vem de 0 a 100
+        lblTaxa.setText(String.format("%.0f%%", dados.getTaxaConclusao()));
     }
 
-    /** Uma linha por serviço: nome e quantos atendimentos concluídos ele teve. */
     private void carregarPorServico() throws IOException {
         DefaultTableModel modelo = (DefaultTableModel) tblPorServico.getModel();
         Map<String, Integer> porServico = indicadoresController.contarAtendimentosPorServico();
@@ -73,14 +57,13 @@ public class TelaIndicadores extends javax.swing.JFrame {
         }
     }
 
-    /** Espera média dos normais e dos prioritários (mostra se a prioridade funciona). */
     private void carregarPorTipo() throws IOException {
         DefaultTableModel modelo = (DefaultTableModel) tblPorTipo.getModel();
         modelo.addRow(new Object[] {"Normal", formatarEspera(Prioridade.NORMAL)});
         modelo.addRow(new Object[] {"Prioritário", formatarEspera(Prioridade.PRIORITARIO)});
     }
 
-    /** O backend devolve null quando ainda não há atendimentos desse tipo: mostra "—". */
+    // null = sem atendimento desse tipo
     private String formatarEspera(Prioridade prioridade) throws IOException {
         Double espera = indicadoresController.calcularTempoMedioEsperaPorPrioridade(prioridade);
         return (espera == null) ? "—" : String.format("%.1f min", espera);
@@ -262,15 +245,11 @@ public class TelaIndicadores extends javax.swing.JFrame {
         setLocationRelativeTo(null);
     }// </editor-fold>//GEN-END:initComponents
 
-    // ===================== EVENTOS =====================
-
     private void formWindowActivated(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowActivated
-        // Voltando de um aviso (JOptionPane) desta tela, não recarrega: se o aviso
-        // fosse um erro, ele apareceria de novo sem parar.
+        // não recarrega quando volta de uma mensagem (JOptionPane)
         if (evt.getOppositeWindow() instanceof java.awt.Dialog) {
             return;
         }
-        // Recarrega ao abrir e sempre que a janela volta a ficar ativa.
         carregarIndicadores();
     }//GEN-LAST:event_formWindowActivated
 
@@ -279,7 +258,6 @@ public class TelaIndicadores extends javax.swing.JFrame {
     }//GEN-LAST:event_btnAtualizarActionPerformed
 
     private void btnVoltarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnVoltarActionPerformed
-        // Fecha esta tela e volta para a tela principal.
         telaPrincipal.setVisible(true);
         dispose();
     }//GEN-LAST:event_btnVoltarActionPerformed

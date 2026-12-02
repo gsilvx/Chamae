@@ -1,7 +1,5 @@
 package persistence;
 
-//CORRIGIR SENHA DURANTE A IMPLEMENTACAO DE AMBOS CODIGOS
-
 import model.Atendimento;
 import model.Senha;
 

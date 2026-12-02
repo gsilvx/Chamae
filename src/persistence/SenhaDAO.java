@@ -60,7 +60,6 @@ public class SenhaDAO implements ISenha {
             return lista;
         }
 
-        // Carrega clientes e serviços uma vez, em vez de reler o CSV a cada linha.
         Map<Integer, Cliente> clientes = new HashMap<>();
         for (Cliente cliente : clienteDAO.listar()) {
             clientes.put(cliente.getId(), cliente);

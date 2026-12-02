@@ -32,9 +32,6 @@ public class AtendimentoController {
         this.sistemaFila = sistemaFila;
     }
 
-    // Chama a proxima senha da fila (na estrategia atual) para este atendente.
-    // Confere o atendente ANTES de tirar a senha da fila: se ele nao puder
-    // atender, a senha continua aguardando. Retorna null se a fila estiver vazia.
     public AtendimentoDTO chamarProximo(int idAtendente) throws IOException {
 
         Atendente atendente = atendenteDAO.buscarPorId(idAtendente);
@@ -71,7 +68,7 @@ public class AtendimentoController {
             return paraDTO(atendimento);
 
         } catch (IOException | RuntimeException e) {
-            // Nao conseguiu registrar o atendimento: a senha volta para a fila.
+            // volta a senha para a fila
             sistemaFila.devolverSenha(senha);
             throw e;
         }
@@ -96,7 +93,6 @@ public class AtendimentoController {
 
         atendente.finalizarAtendimento(atendimento);
 
-        // A senha tambem termina: passa de EM_ATENDIMENTO para CONCLUIDA.
         Senha senha = atendimento.getSenha();
         senha.alterarStatus(StatusSenha.CONCLUIDA);
 

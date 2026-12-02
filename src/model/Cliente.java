@@ -4,12 +4,10 @@ public class Cliente {
     private int id;
     private String nome;
 
-    // Novo cliente: o id é gerado pelo ClienteDAO ao salvar.
     public Cliente(String nome){
         setNome(nome);
     }
 
-    // Usado pelo DAO ao carregar do CSV.
     public Cliente(int id, String nome){
         setId(id);
         setNome(nome);
