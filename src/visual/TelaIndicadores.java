@@ -2,9 +2,11 @@ package visual;
 
 import Controller.IndicadoresController;
 import dto.IndicadoresDTO;
+import enums.Prioridade;
 import java.io.IOException;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 
@@ -15,8 +17,8 @@ import javax.swing.table.DefaultTableModel;
  * e taxa de conclusão) e duas tabelas: atendimentos por serviço e espera
  * média dos normais × prioritários. Recarrega ao abrir e no botão Atualizar.
  *
- * O resumo vem do IndicadoresController. As duas tabelas ainda esperam
- * métodos do backend (marcados com TODO).
+ * Os dados vêm do IndicadoresController: gerarIndicadores (resumo),
+ * contarAtendimentosPorServico e calcularTempoMedioEsperaPorPrioridade.
  */
 public class TelaIndicadores extends javax.swing.JFrame {
 
@@ -35,20 +37,14 @@ public class TelaIndicadores extends javax.swing.JFrame {
 
     /** Relê todos os indicadores e anota a hora da atualização. */
     private void carregarIndicadores() {
-        carregarResumo();
-        carregarPorServico();
-        carregarPorTipo();
-        lblAtualizado.setText("Atualizado às " + LocalTime.now().format(FORMATO_HORA));
-    }
+        // Limpa as duas tabelas antes de preencher de novo.
+        ((DefaultTableModel) tblPorServico.getModel()).setRowCount(0);
+        ((DefaultTableModel) tblPorTipo.getModel()).setRowCount(0);
 
-    private void carregarResumo() {
         try {
-            IndicadoresDTO dados = indicadoresController.gerarIndicadores();
-            // getQuantidadeAtendimentos() conta só os atendimentos finalizados.
-            lblConcluidos.setText(String.valueOf(dados.getQuantidadeAtendimentos()));
-            lblEspera.setText(String.format("%.1f min", dados.getTempoMedioEspera()));
-            lblDuracao.setText(String.format("%.1f min", dados.getDuracaoMedia()));
-            lblTaxa.setText(String.format("%.0f%%", dados.getTaxaConclusao())); // já vem de 0 a 100
+            carregarResumo(indicadoresController.gerarIndicadores());
+            carregarPorServico();
+            carregarPorTipo();
         } catch (IOException e) {
             lblConcluidos.setText("—");
             lblEspera.setText("—");
@@ -56,24 +52,38 @@ public class TelaIndicadores extends javax.swing.JFrame {
             lblTaxa.setText("—");
             JOptionPane.showMessageDialog(this, "Erro ao ler os indicadores: " + e.getMessage());
         }
+
+        lblAtualizado.setText("Atualizado às " + LocalTime.now().format(FORMATO_HORA));
     }
 
-    private void carregarPorServico() {
+    private void carregarResumo(IndicadoresDTO dados) {
+        // getQuantidadeAtendimentos() conta só os atendimentos finalizados.
+        lblConcluidos.setText(String.valueOf(dados.getQuantidadeAtendimentos()));
+        lblEspera.setText(String.format("%.1f min", dados.getTempoMedioEspera()));
+        lblDuracao.setText(String.format("%.1f min", dados.getDuracaoMedia()));
+        lblTaxa.setText(String.format("%.0f%%", dados.getTaxaConclusao())); // já vem de 0 a 100
+    }
+
+    /** Uma linha por serviço: nome e quantos atendimentos concluídos ele teve. */
+    private void carregarPorServico() throws IOException {
         DefaultTableModel modelo = (DefaultTableModel) tblPorServico.getModel();
-        modelo.setRowCount(0); // limpa a tabela
-
-        // TODO: trocar pelo método do backend que conta os atendimentos por serviço.
-        // Para cada serviço: modelo.addRow(new Object[] {servico, quantidade});
+        Map<String, Integer> porServico = indicadoresController.contarAtendimentosPorServico();
+        for (Map.Entry<String, Integer> linha : porServico.entrySet()) {
+            modelo.addRow(new Object[] {linha.getKey(), linha.getValue()});
+        }
     }
 
-    private void carregarPorTipo() {
+    /** Espera média dos normais e dos prioritários (mostra se a prioridade funciona). */
+    private void carregarPorTipo() throws IOException {
         DefaultTableModel modelo = (DefaultTableModel) tblPorTipo.getModel();
-        modelo.setRowCount(0);
+        modelo.addRow(new Object[] {"Normal", formatarEspera(Prioridade.NORMAL)});
+        modelo.addRow(new Object[] {"Prioritário", formatarEspera(Prioridade.PRIORITARIO)});
+    }
 
-        // TODO: trocar pelo método do backend que calcula a espera média por tipo.
-        // Trocar o "—" pelo valor: String.format("%.1f min", espera)
-        modelo.addRow(new Object[] {"Normal", "—"});
-        modelo.addRow(new Object[] {"Prioritário", "—"});
+    /** O backend devolve null quando ainda não há atendimentos desse tipo: mostra "—". */
+    private String formatarEspera(Prioridade prioridade) throws IOException {
+        Double espera = indicadoresController.calcularTempoMedioEsperaPorPrioridade(prioridade);
+        return (espera == null) ? "—" : String.format("%.1f min", espera);
     }
 
     /**

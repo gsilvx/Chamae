@@ -42,14 +42,6 @@ public class SenhaController {
         return paraDTO(sistemaFila.emitirSenha(cliente, servico, prioridade));
     }
 
-    // Retorna null quando nao ha ninguem aguardando.
-    public SenhaDTO chamarProximo() throws IOException {
-
-        Senha senha = sistemaFila.chamarProximo();
-
-        return senha == null ? null : paraDTO(senha);
-    }
-
     public void cancelarSenha(String numero) throws IOException {
 
         sistemaFila.cancelarSenha(numero);

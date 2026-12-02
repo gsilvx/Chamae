@@ -31,7 +31,8 @@ public class Indicadores {
         if(quantidade == 0 ) {
             return 0;
         }
-        return (double) tempoTotal / quantidade;
+        // A soma esta em segundos; divide por 60 para devolver em minutos.
+        return (double) tempoTotal / quantidade / 60.0;
     }
 
     public double calcularDuracaoMedia(List<Atendimento> atendimentos){

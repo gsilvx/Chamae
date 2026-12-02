@@ -77,43 +77,6 @@ public class AtendimentoController {
         }
     }
 
-    public AtendimentoDTO iniciarAtendimento(int idAtendente,
-                                             String numeroSenha)
-            throws IOException {
-
-        Atendente atendente = atendenteDAO.buscarPorId(idAtendente);
-
-        if (atendente == null) {
-            throw new IllegalArgumentException("Atendente nao encontrado!");
-        }
-
-        Senha senha = senhaDAO.buscarPorNumero(numeroSenha);
-
-        if (senha == null) {
-            throw new IllegalArgumentException("Senha nao encontrada!");
-        }
-
-        for (Atendimento existente : atendimentoDAO.listar()) {
-
-            if (existente.getSenha().getNumero().equals(numeroSenha)) {
-                throw new IllegalStateException("Senha ja possui atendimento!");
-            }
-
-            if (existente.getIdAtendente() == idAtendente
-                    && existente.getFim() == null) {
-                throw new IllegalStateException("Atendente ja possui atendimento ativo!");
-            }
-        }
-
-        Atendimento atendimento = atendente.iniciarAtendimento(senha);
-
-        atendimentoDAO.salvar(atendimento);
-
-        atendenteDAO.atualizar(atendente);
-
-        return paraDTO(atendimento);
-    }
-
     public void finalizarAtendimento(int idAtendimento)
             throws IOException {
 
