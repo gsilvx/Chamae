@@ -1,5 +1,6 @@
 package Controller;
 import dto.IndicadoresDTO;
+import enums.Prioridade;
 import model.Atendimento;
 import model.Senha;
 import persistence.IAtendimento;
@@ -8,6 +9,7 @@ import service.Indicadores;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Map;
 
 public class IndicadoresController {
 
@@ -34,5 +36,19 @@ public class IndicadoresController {
                     indicadores.contarAtendimentos(atendimentos),
                     indicadores.calcularTaxaConclusao(senhas)
             );
+        }
+
+        public Map<String, Integer> contarAtendimentosPorServico()
+                throws IOException {
+
+            return indicadores.contarAtendimentosPorServico(
+                    dao.listar());
+        }
+
+        public Double calcularTempoMedioEsperaPorPrioridade(
+                Prioridade prioridade) throws IOException {
+
+            return indicadores.calcularTempoMedioEsperaPorPrioridade(
+                    dao.listar(), prioridade);
         }
 }

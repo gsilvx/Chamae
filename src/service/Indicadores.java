@@ -1,10 +1,13 @@
 package service;
 
+import enums.Prioridade;
 import enums.StatusSenha;
 import model.Atendimento;
 import model.Senha;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 
 public class Indicadores {
@@ -19,7 +22,7 @@ public class Indicadores {
                         //Ajustar esse get na implementacao
                         atendimento.getSenha().getHorarioChegada(),
                         atendimento.getInicio()
-                ).toMinutes();
+                ).toSeconds();
 
                 tempoTotal += espera;
                 quantidade++;
@@ -81,5 +84,52 @@ public class Indicadores {
             return 0;
         }
         return (double) concluidas / (concluidas + canceladas) * 100;
+    }
+
+    public Map<String, Integer> contarAtendimentosPorServico(
+            List<Atendimento> atendimentos) {
+
+        Map<String, Integer> quantidade = new LinkedHashMap<>();
+
+        for (Atendimento atendimento : atendimentos) {
+
+            if (atendimento.getFim() != null) {
+
+                String servico = atendimento.getSenha()
+                        .getServico().getNome();
+
+                quantidade.put(servico,
+                        quantidade.getOrDefault(servico, 0) + 1);
+            }
+        }
+
+        return quantidade;
+    }
+
+    public Double calcularTempoMedioEsperaPorPrioridade(
+            List<Atendimento> atendimentos, Prioridade prioridade) {
+
+        long tempoTotal = 0;
+        int quantidade = 0;
+
+        for (Atendimento atendimento : atendimentos) {
+
+            if (atendimento.getSenha().getPrioridade() == prioridade
+                    && atendimento.getInicio() != null) {
+
+                tempoTotal += Duration.between(
+                        atendimento.getSenha().getHorarioChegada(),
+                        atendimento.getInicio()
+                ).toSeconds();
+
+                quantidade++;
+            }
+        }
+
+        if (quantidade == 0) {
+            return null;
+        }
+
+        return (double) tempoTotal / quantidade / 60.0;
     }
 }
