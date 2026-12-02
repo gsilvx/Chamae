@@ -111,7 +111,7 @@ public class TelaFila extends javax.swing.JFrame {
                 AtendenteDTO atendente = buscarAtendente(atendimento.getIdAtendente());
                 modelo.addRow(new Object[] {
                     atendimento.getNumeroSenha(),
-                    "—", // TODO: o atendimento do backend ainda não traz o nome do cliente
+                    atendimento.getNomeCliente(),
                     (atendente == null) ? "?" : atendente.getNome(),
                     (atendente == null) ? "?" : atendente.getGuiche(),
                     atendimento.getInicio().format(FORMATO_HORA)
@@ -154,7 +154,6 @@ public class TelaFila extends javax.swing.JFrame {
         scrollEmAtendimento = new javax.swing.JScrollPane();
         tblEmAtendimento = new javax.swing.JTable();
         btnFinalizar = new javax.swing.JButton();
-        btnCancelar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Fila");
@@ -256,13 +255,6 @@ public class TelaFila extends javax.swing.JFrame {
             }
         });
 
-        btnCancelar.setText("Cancelar atendimento");
-        btnCancelar.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnCancelarActionPerformed(evt);
-            }
-        });
-
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -292,9 +284,7 @@ public class TelaFila extends javax.swing.JFrame {
                     .addComponent(lblEmAtendimento)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(btnFinalizar)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(btnCancelar)))
+                        .addComponent(btnFinalizar)))
                 .addGap(20, 20, 20))
         );
         layout.setVerticalGroup(
@@ -321,9 +311,7 @@ public class TelaFila extends javax.swing.JFrame {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(scrollEmAtendimento, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(btnFinalizar)
-                    .addComponent(btnCancelar))
+                .addComponent(btnFinalizar)
                 .addGap(20, 20, 20))
         );
 
@@ -419,23 +407,7 @@ public class TelaFila extends javax.swing.JFrame {
         carregarDados();
     }//GEN-LAST:event_btnFinalizarActionPerformed
 
-    private void btnCancelarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCancelarActionPerformed
-        int linha = tblEmAtendimento.getSelectedRow();
-        if (linha == -1) {
-            JOptionPane.showMessageDialog(this, "Selecione um atendimento na tabela \"Em atendimento\".");
-            return;
-        }
-
-        // TODO: o backend ainda não tem como cancelar um atendimento em andamento
-        // (o cancelarSenha só vale para senha aguardando). Quando tiver:
-        // 1) pedir confirmação com JOptionPane.showConfirmDialog;
-        // 2) chamar o método do backend; 3) carregarDados().
-        JOptionPane.showMessageDialog(this,
-                "Cancelar um atendimento em andamento ainda não está disponível.");
-    }//GEN-LAST:event_btnCancelarActionPerformed
-
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JButton btnCancelar;
     private javax.swing.JButton btnCancelarSenha;
     private javax.swing.JButton btnChamar;
     private javax.swing.JButton btnFinalizar;

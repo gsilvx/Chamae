@@ -55,7 +55,7 @@ public class Main {
                 IndicadoresController indicadoresController = new IndicadoresController(atendimentoDAO, senhaDAO);
                 ServicoController servicoController = new ServicoController(servicoDAO, senhaDAO);
 
-                new TelaPrincipal(sistemaFila, senhaController, atendenteController,
+                new TelaPrincipal(senhaController, atendenteController,
                         atendimentoController, indicadoresController, servicoController).setVisible(true);
             } catch (java.io.IOException e) {
                 JOptionPane.showMessageDialog(null, "Erro ao carregar os dados: " + e.getMessage());

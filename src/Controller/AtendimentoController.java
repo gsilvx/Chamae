@@ -172,6 +172,7 @@ public class AtendimentoController {
                 atendimento.getId(),
                 atendimento.getIdAtendente(),
                 atendimento.getSenha().getNumero(),
+                atendimento.getSenha().getCliente().getNome(),
                 atendimento.getInicio(),
                 atendimento.getFim(),
                 atendimento.getDuracao()

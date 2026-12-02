@@ -5,7 +5,6 @@ import Controller.AtendimentoController;
 import Controller.IndicadoresController;
 import Controller.SenhaController;
 import Controller.ServicoController;
-import service.SistemaFila;
 
 /**
  * Tela principal do Chamaê (Rafael): um botão para cada tela do sistema.
@@ -16,7 +15,6 @@ import service.SistemaFila;
  */
 public class TelaPrincipal extends javax.swing.JFrame {
 
-    private final SistemaFila sistemaFila;
     private final SenhaController senhaController;
     private final AtendenteController atendenteController;
     private final AtendimentoController atendimentoController;
@@ -29,13 +27,11 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private TelaCadastroAtendentes telaCadastroAtendentes;
     private TelaCadastroServicos telaCadastroServicos;
     private TelaIndicadores telaIndicadores;
-    private TelaSimulacao telaSimulacao;
     private PainelChamada painelChamada;
 
-    public TelaPrincipal(SistemaFila sistemaFila, SenhaController senhaController,
+    public TelaPrincipal(SenhaController senhaController,
             AtendenteController atendenteController, AtendimentoController atendimentoController,
             IndicadoresController indicadoresController, ServicoController servicoController) {
-        this.sistemaFila = sistemaFila;
         this.senhaController = senhaController;
         this.atendenteController = atendenteController;
         this.atendimentoController = atendimentoController;
@@ -66,7 +62,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
         btnAtendentes = new javax.swing.JButton();
         btnServicos = new javax.swing.JButton();
         btnIndicadores = new javax.swing.JButton();
-        btnSimulacao = new javax.swing.JButton();
         sepPainel = new javax.swing.JSeparator();
         btnAbrirPainel = new javax.swing.JButton();
 
@@ -116,13 +111,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
             }
         });
 
-        btnSimulacao.setText("Simulação");
-        btnSimulacao.addActionListener(new java.awt.event.ActionListener() {
-            public void actionPerformed(java.awt.event.ActionEvent evt) {
-                btnSimulacaoActionPerformed(evt);
-            }
-        });
-
         btnAbrirPainel.setText("Abrir painel");
         btnAbrirPainel.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -144,7 +132,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
                     .addComponent(btnAtendentes, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnServicos, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnIndicadores, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(btnSimulacao, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(sepPainel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(btnAbrirPainel, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
                 .addGap(40, 40, 40))
@@ -166,8 +153,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addComponent(btnServicos, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(btnIndicadores, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnSimulacao, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(sepPainel, javax.swing.GroupLayout.PREFERRED_SIZE, 10, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -215,13 +200,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
         mostrar(telaIndicadores);
     }//GEN-LAST:event_btnIndicadoresActionPerformed
 
-    private void btnSimulacaoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSimulacaoActionPerformed
-        if (telaSimulacao == null || !telaSimulacao.isDisplayable()) {
-            telaSimulacao = new TelaSimulacao(sistemaFila);
-        }
-        mostrar(telaSimulacao);
-    }//GEN-LAST:event_btnSimulacaoActionPerformed
-
     private void btnAbrirPainelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnAbrirPainelActionPerformed
         if (painelChamada == null || !painelChamada.isDisplayable()) {
             painelChamada = new PainelChamada(atendimentoController, atendenteController);
@@ -236,7 +214,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private javax.swing.JButton btnFila;
     private javax.swing.JButton btnIndicadores;
     private javax.swing.JButton btnServicos;
-    private javax.swing.JButton btnSimulacao;
     private javax.swing.JLabel lblSlogan;
     private javax.swing.JLabel lblTitulo;
     private javax.swing.JSeparator sepPainel;
