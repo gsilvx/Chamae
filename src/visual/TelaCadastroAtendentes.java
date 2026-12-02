@@ -146,16 +146,12 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
         setTitle("Atendentes");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setText("Cadastro de atendentes");
 
-        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Gerencie os atendentes do sistema...");
 
-        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
         jLabel3.setText("Nome:");
 
-        jLabel4.setForeground(new java.awt.Color(0, 0, 0));
         jLabel4.setText("Guichê:");
 
         jButton_novo.setText("Novo");
@@ -174,7 +170,15 @@ public class TelaCadastroAtendentes extends javax.swing.JFrame {
             new String [] {
                 "ID", "Nome", "Guichê"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane1.setViewportView(jTable_atendentes);
 
         jButton_voltar.setText("Voltar");

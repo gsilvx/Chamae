@@ -158,16 +158,12 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
         setTitle("Serviços");
 
         jLabel1.setFont(new java.awt.Font("Segoe UI", 1, 24)); // NOI18N
-        jLabel1.setForeground(new java.awt.Color(0, 0, 0));
         jLabel1.setText("Cadastro de serviços");
 
-        jLabel2.setForeground(new java.awt.Color(0, 0, 0));
         jLabel2.setText("Gerencie os serviços do sistema...");
 
-        jLabel3.setForeground(new java.awt.Color(0, 0, 0));
         jLabel3.setText("Nome:");
 
-        jLabel4.setForeground(new java.awt.Color(0, 0, 0));
         jLabel4.setText("Descrição:");
 
         jTextArea_descricao.setColumns(20);
@@ -190,7 +186,15 @@ public class TelaCadastroServicos extends javax.swing.JFrame {
             new String [] {
                 "ID", "Nome", "Descrição"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                false, false, false
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         jScrollPane3.setViewportView(jTable_servicos);
 
         jButton_voltar.setText("Voltar");
