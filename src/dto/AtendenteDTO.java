@@ -20,7 +20,6 @@ public class AtendenteDTO {
         return id;
     }
 
-
     public String getNome() {
         return nome;
     }
